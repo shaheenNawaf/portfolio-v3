@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Store add-ons for KL Armory: pick what you want and see the total.">
-<style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
 <title>Add-on Mixer for KL Armory</title>
@@ -14,9 +14,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
 <style>
-/* Layout: a short order sheet. Each item is one line you can tick, with the
-   price on the right; details fold away. A sticky total on the right, which
-   on a phone becomes a bar at the bottom plus the full list at the end.
+/* Layout: a configurator. A slim header, the live preview filling the screen, and a
+   dock along the bottom with the choices (by category) and the running total.
    Single dark theme on purpose: it is the store's own look. */
 :root{
   --bg:#0B0F14; --surface:#10161D; --surface2:#151C24;
@@ -29,9 +28,9 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
 html{background:var(--bg)}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--font-ui);
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 72px}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--font-ui);overflow:hidden}
 a{color:var(--ink)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -39,60 +38,102 @@ img{max-width:100%;display:block}
 [hidden]{display:none!important}
 .cut{clip-path:polygon(var(--n) 0,100% 0,100% calc(100% - var(--n)),calc(100% - var(--n)) 100%,0 100%,0 var(--n))}
 .cut-lg{clip-path:polygon(var(--nl) 0,100% 0,100% calc(100% - var(--nl)),calc(100% - var(--nl)) 100%,0 100%,0 var(--nl))}
-.wrap{max-width:1080px;margin:0 auto}
 
-.hdr{padding-block:40px 22px}
-.eyebrow{font:600 11px var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
-h1{font:800 clamp(30px,4.4vw,42px)/1.08 var(--font-display);letter-spacing:-.02em;margin:8px 0 10px}
-.lede{color:var(--soft);font-size:16px}
-.lede a{font-weight:600}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.app>*,.panel,.prow,.dock-head{min-width:0}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
-.group{display:grid;gap:8px}
-.group+.group{margin-top:30px}
-.group h2{font:800 19px/1.2 var(--font-display);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.group h2 small{font:500 13px var(--font-ui);color:var(--mut)}
+/* header */
+.top{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-block:12px;border-bottom:1px solid var(--line-soft)}
+.top h1{font:800 20px/1.15 var(--font-display);letter-spacing:-.01em}
+.eyebrow{font:600 10px var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.viewtabs{margin-left:auto}
+.ext{font-size:12.5px;color:var(--mut)}
+.ext:hover{color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line)}
+.seg button{font:600 10px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);padding:8px 12px}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--raised);color:var(--ink)}
+.viewtabs button{padding:9px 16px;font-size:11px}
 
-.item{background:var(--surface);border:1px solid var(--line);transition:border-color .15s ease,background-color .15s ease}
+/* preview */
+.views{min-height:0;overflow:auto;padding-block:14px 18px;scrollbar-width:thin}
+.view{max-width:1180px;margin:0 auto}
+.views .group>h2{display:none}
+.views .group{display:grid;gap:10px}
+.voff{display:grid;place-items:center;min-height:240px;text-align:center;color:var(--soft);border:1px dashed var(--line);padding:24px}
+.voff b{display:block;font:800 18px var(--font-display);color:var(--ink);margin-bottom:6px}
+
+/* dock */
+.dock{background:#0D1218;border-top:1px solid #2C3846;box-shadow:0 -18px 40px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom,0px)}
+.dock-head{display:flex;align-items:center;gap:12px;padding-block:10px 0}
+.dtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.dtabs::-webkit-scrollbar{display:none}
+.dtabs button{flex:none;padding:8px 14px;font:600 11px var(--font-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border-bottom:2px solid transparent}
+.dtabs button span{margin-left:6px;font-weight:500;color:var(--dim)}
+.dtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.dtabs button[aria-selected=true] span{color:var(--soft)}
+.dtot{margin-left:auto;display:flex;align-items:center;gap:14px;flex:none}
+.dtot small{display:block;font:600 10px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.dtot b{font:800 24px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.btn{display:block;padding:12px 16px;font:700 11px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;text-align:center;border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--accent-btn);border-color:var(--accent-btn);color:#fff}
+.btn.pri:hover{filter:brightness(1.1)}
+#items{padding-block:10px 14px}
+.panel{display:flex;flex-direction:column;gap:8px}
+.panel>p.psub{font-size:12.5px;color:var(--mut)}
+.prow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;scrollbar-width:thin}
+.pgroup{display:flex;flex-direction:column;gap:6px;flex:none}
+.pgroup>h2{font:600 10px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.pgroup>h2 small{font-weight:500;letter-spacing:.04em;text-transform:none;margin-left:6px}
+.pgroup .pcards{display:flex;gap:10px}
+.gneed{font-size:12.5px;color:var(--gold)}
+
+/* option card */
+.item{flex:0 0 260px;scroll-snap-align:start;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);transition:border-color .15s ease,background-color .15s ease}
 .item:hover{border-color:#34404D}
-.item:has(input:checked){border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.item:has(input:checked){border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
 .item.free,.item.free:has(input:checked){border-color:color-mix(in srgb,var(--ok) 35%,var(--line));background:color-mix(in srgb,var(--ok) 4%,var(--surface))}
-.item.off{opacity:.5}
-.main{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:2px 14px;padding:14px 16px;cursor:pointer}
+.item.off{opacity:.45}
+.main{position:relative;flex:1;display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:start;align-content:start;gap:4px 10px;padding:12px 12px 10px;cursor:pointer}
 .item.free .main,.item.off .main{cursor:default}
 .main:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
 .main input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.box{grid-row:1/3;margin-top:3px;width:20px;height:20px;display:grid;place-items:center;border:1.5px solid #3A4654;background:var(--bg);
+.box{grid-row:1;margin-top:2px;width:18px;height:18px;display:grid;place-items:center;border:1.5px solid #3A4654;background:var(--bg);
   clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
-.box::after{content:"";width:5px;height:10px;margin-top:-2px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0}
+.box::after{content:"";width:5px;height:9px;margin-top:-2px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0}
 .main input:checked~.box{background:var(--accent);border-color:var(--accent)}
 .main input:checked~.box::after{opacity:1}
 .main input[type=radio]~.box::after{width:8px;height:8px;margin:0;border:0;background:#fff;transform:none}
 .item.free input:checked~.box{background:var(--ok);border-color:var(--ok)}
 .item.free input:checked~.box::after{border-color:#0B0F14}
-.name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:700 16px/1.35 var(--font-display)}
-.tag{font:700 9.5px/1 var(--font-ui);letter-spacing:.14em;text-transform:uppercase;padding:4px 7px;white-space:nowrap}
+.name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font:700 14.5px/1.3 var(--font-display)}
+.tag{font:700 9px/1 var(--font-ui);letter-spacing:.14em;text-transform:uppercase;padding:3px 6px;white-space:nowrap}
 .tag.ask{color:#FF7A85;border:1px solid rgba(255,70,85,.45);background:rgba(255,70,85,.08)}
 .tag.rec{color:var(--gold);border:1px solid rgba(255,196,94,.45);background:rgba(255,196,94,.08)}
-.line{grid-column:2;color:var(--soft);font-size:14px}
-.need{grid-column:2;font-size:13px;color:var(--gold)}
-.gneed{font-size:13px;color:var(--gold)}
-.price{grid-column:3;grid-row:1;font:800 17px/1.35 var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.price.zero{color:var(--ok);font:700 12px/1.9 var(--font-ui);letter-spacing:.14em;text-transform:uppercase}
-.pic{grid-column:2/4;margin-top:10px;border:1px solid var(--line);width:100%;max-width:min(520px,100%);height:auto}
-details{border-top:1px solid var(--line-soft);padding:0 16px 0 52px}
-summary{list-style:none;cursor:pointer;padding:9px 0;font:600 12.5px var(--font-ui);color:var(--mut);width:max-content}
+.price{grid-column:3;grid-row:1;font:800 15px/1.3 var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.price.zero{color:var(--ok);font:700 10.5px/1.9 var(--font-ui);letter-spacing:.14em;text-transform:uppercase}
+.line{grid-column:1/-1;color:var(--soft);font-size:13px;line-height:1.45}
+.need{grid-column:1/-1;font-size:12px;color:var(--gold)}
+.see,details{border-top:1px solid var(--line-soft);padding:0 12px}
+.see button,summary{display:block;padding:7px 0;font:600 12px var(--font-ui);color:var(--mut);text-align:left}
+.see button:hover,summary:hover{color:var(--ink)}
+summary{list-style:none;cursor:pointer}
 summary::-webkit-details-marker{display:none}
-summary::after{content:" +";color:var(--mut)}
+summary::after{content:" +"}
 details[open] summary::after{content:" –"}
-summary:hover{color:var(--ink)}
-details ul{list-style:none;display:grid;gap:4px;padding-bottom:12px}
-details li{position:relative;padding-left:14px;font-size:13.5px;color:var(--soft)}
-details li::before{content:"";position:absolute;left:0;top:.65em;width:6px;height:2px;background:var(--accent)}
+details ul{list-style:none;display:grid;gap:3px;padding-bottom:10px}
+details li{position:relative;padding-left:12px;font-size:12.5px;color:var(--soft)}
+details li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:2px;background:var(--accent)}
 
-/* total */
-.sum{position:sticky;top:max(16px,env(safe-area-inset-top,0px));display:grid;gap:14px;padding:20px;background:var(--surface);border:1px solid var(--line)}
+/* review sheet */
+.sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5)}
+.sum{position:fixed;z-index:41;top:0;right:0;bottom:0;width:min(400px,100%);overflow:auto;display:grid;align-content:start;gap:14px;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) 20px;background:var(--surface);border-left:1px solid var(--line)}
+.sum-h{display:flex;justify-content:space-between;align-items:center}
 .sum h2{font:800 18px var(--font-display)}
+.x{width:34px;height:34px;display:grid;place-items:center;color:var(--mut);border:1px solid var(--line);font-size:16px}
+.x:hover{color:var(--ink)}
 .lines{list-style:none;display:grid;gap:6px;font-size:13.5px}
 .lines li{display:flex;justify-content:space-between;gap:12px}
 .lines li span:first-child{color:var(--soft);min-width:0}
@@ -101,10 +142,6 @@ details li::before{content:"";position:absolute;left:0;top:.65em;width:6px;heigh
 .total{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;border-top:1px solid var(--line)}
 .total span{font:600 11px var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
 .total b{font:800 32px/1 var(--font-display);font-variant-numeric:tabular-nums}
-.btn{display:block;width:100%;padding:13px;font:700 12px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;text-align:center;border:1px solid var(--line);color:var(--ink)}
-.btn:hover{border-color:var(--mut)}
-.btn.pri{background:var(--accent-btn);border-color:var(--accent-btn);color:#fff}
-.btn.pri:hover{filter:brightness(1.1)}
 .links{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}
 .links button{color:var(--mut);text-decoration:underline;text-underline-offset:3px}
 .links button:hover{color:var(--ink)}
@@ -112,27 +149,21 @@ details li::before{content:"";position:absolute;left:0;top:.65em;width:6px;heigh
 .done{font-size:13px;color:var(--ok)}
 .fallback{display:grid;gap:8px}
 .fallback textarea{width:100%;min-height:170px;resize:vertical;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:10px;font:12.5px/1.5 ui-monospace,'Cascadia Mono',Consolas,monospace}
-.foot{margin-top:36px;font-size:13px;color:var(--mut)}
 
-.bar{display:none}
-@media (max-width:880px){
-  .layout{grid-template-columns:1fr}
-  .sum{position:static}
-  body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-  .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:12px;
-    padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
-    background:rgba(13,18,24,.96);border-top:1px solid #2C3846;backdrop-filter:blur(6px)}
-  .bar div{display:grid;flex:1;min-width:0}
-  .bar small{font:600 10px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-  .bar b{font:800 22px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
-  .bar a{flex:none;padding:11px 14px;background:var(--accent-btn);color:#fff;font:700 11px var(--font-ui);letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+@media (max-width:760px){
+  .top{padding-block:10px;gap:8px 12px}
+  .top h1{font-size:17px}
+  .ext{display:none}
+  .viewtabs{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .views{padding-block:10px 12px}
+  .item{flex-basis:78vw;max-width:300px}
+  .dock-head{flex-wrap:wrap;row-gap:8px}
+  .dtabs{order:2;width:100%}
+  .dtot{margin-left:0;width:100%;justify-content:space-between}
+  .dtot b{font-size:21px}
+  .sum{top:auto;width:100%;max-height:85%;border-left:0;border-top:1px solid var(--line)}
 }
-@media (max-width:480px){
-  .main{grid-template-columns:22px minmax(0,1fr);padding:14px}
-  .price{grid-column:2;grid-row:auto;text-align:left}
-  .pic{grid-column:2}
-  details{padding-left:50px}
-}
+@media (max-height:620px) and (min-width:761px){.line{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 @media (prefers-reduced-motion:reduce){.item{transition:none}}
 
 /* ── live preview: the store's featured listings, laid out at real width and scaled ── */
@@ -575,34 +606,41 @@ details li::before{content:"";position:absolute;left:0;top:.65em;width:6px;heigh
 @media (prefers-reduced-motion:reduce){.slide{transition:none}.ix[aria-selected=true] .pbar i{transform:none}}
 </style>
 
-<div class="wrap">
-  <header class="hdr">
-    <p class="eyebrow">Prepared for KL Armory · 29 Nov 2026</p>
-    <h1>Pick your add-ons</h1>
-    <p class="lede">Tick what you want. Your total updates as you go.<br>See the finished ones here: <a href="https://splendorous-pudding-b50e02.netlify.app" target="_blank" rel="noopener">preview site</a> (sample listings only).</p>
+<div class="app">
+  <header class="top gut">
+    <div><p class="eyebrow">Prepared for KL Armory · 29 Nov 2026</p><h1>Pick your add-ons</h1></div>
+    <nav class="seg viewtabs" role="tablist" aria-label="Preview"><button type="button" role="tab" data-view="pv">Marketplace</button><button type="button" role="tab" data-view="ds">Seller Dashboard</button></nav>
+    <a class="ext" href="https://splendorous-pudding-b50e02.netlify.app" target="_blank" rel="noopener">Open the full preview site ↗</a>
   </header>
-
-  <div class="layout">
-    <main id="items"></main>
-    <aside class="sum cut" id="summary" aria-labelledby="sumH">
-      <h2 id="sumH">Your picks</h2>
-      <ul class="lines" id="lines"></ul>
-      <div class="total"><span>Total</span><b id="total" aria-live="polite">₱0</b></div>
-      <button type="button" class="btn pri cut" id="copy">Copy my picks</button>
-      <p class="done" id="done" role="status" hidden></p>
-      <div class="fallback" id="fallback" hidden>
-        <p class="note">Copying was blocked. Select this text and copy it.</p>
-        <textarea id="fbText" readonly aria-label="Your picks as text"></textarea>
-      </div>
-      <p class="note">Then paste it to me in our chat.</p>
-      <div class="links"><button type="button" id="rec">Show my suggestion</button><button type="button" id="reset">Start over</button></div>
-    </aside>
-  </div>
-
-  <p class="foot">One-time prices, in pesos. The final details go in the term sheet.</p>
+  <main class="views gut" id="views">
+    <div class="view" id="viewPv"></div>
+    <div class="view" id="viewOff" hidden><div class="voff"><div><b>The featured preview is off</b>Tick “Up to 5 featured listings” in Ready now to see it.</div></div></div>
+    <div class="view" id="viewDs" hidden></div>
+  </main>
+  <footer class="dock">
+    <div class="dock-head gut">
+      <div class="dtabs" role="tablist" aria-label="Choices" id="dtabs"></div>
+      <div class="dtot"><div><small>Total</small><b id="barTotal" aria-live="polite">₱0</b></div><button type="button" class="btn pri cut" id="review">Review &amp; copy</button></div>
+    </div>
+    <div id="items" class="gut"></div>
+  </footer>
 </div>
 
-<div class="bar" role="region" aria-label="Running total"><div><small>Total</small><b id="barTotal">₱0</b></div><a href="#summary">Review &amp; copy</a></div>
+<div class="sheet-bg" id="sheetBg" hidden></div>
+<aside class="sum" id="summary" aria-labelledby="sumH" hidden>
+  <div class="sum-h"><h2 id="sumH">Your picks</h2><button type="button" class="x" id="sheetX" aria-label="Close">✕</button></div>
+  <ul class="lines" id="lines"></ul>
+  <div class="total"><span>Total</span><b id="total">₱0</b></div>
+  <button type="button" class="btn pri cut" id="copy">Copy my picks</button>
+  <p class="done" id="done" role="status" hidden></p>
+  <div class="fallback" id="fallback" hidden>
+    <p class="note">Copying was blocked. Select this text and copy it.</p>
+    <textarea id="fbText" readonly aria-label="Your picks as text"></textarea>
+  </div>
+  <p class="note">Then paste it to me in our chat.</p>
+  <div class="links"><button type="button" id="rec">Show my suggestion</button><button type="button" id="reset">Start over</button></div>
+  <p class="note">One-time prices, in pesos. The final details go in the term sheet.</p>
+</aside>
 
 <script>
 'use strict';
@@ -773,14 +811,52 @@ function itemHTML(i, g) {
       <span class="line" id="ln-${i.id}">${esc(i.line)}</span>
       ${i.needs ? `<span class="need">Needs “${esc(byId[i.needs].name)}”.</span>` : ''}
     </label>
-    ${g.id === 'up' ? `<div class="see"><button type="button" data-show="${i.id}">See it in the demo ↓</button></div>` : ''}
+    ${g.id === 'up' ? `<div class="see"><button type="button" data-show="${i.id}">Show me in the preview</button></div>` : ''}
     ${i.details ? `<details><summary>What’s included</summary><ul>${i.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul></details>` : ''}
   </div>`;
 }
-document.getElementById('items').innerHTML = GROUPS.map(g =>
-  `<section class="group" aria-labelledby="g-${g.id}"${g.type === 'radio' ? ' role="radiogroup"' : ''}><h2 id="g-${g.id}">${esc(g.title)}<small>${esc(g.sub)}</small></h2>`
+/* dock tabs: each shows one or more groups, and points the preview at what they change */
+const TABS = [
+  { id: 'ready', label: 'Ready now', groups: ['ready'], view: null, sub: 'Already built. Untick anything you don’t want.' },
+  { id: 'featured', label: 'Featured look', groups: ['tile', 'nav'], view: 'pv', sub: 'Comes with “Up to 5 featured listings”. Watch the preview change as you pick.' },
+  { id: 'extras', label: 'Dashboard extras', groups: ['up'], view: 'ds', sub: 'Optional. Tick one and the Seller Dashboard preview shows it.' },
+  { id: 'free', label: 'Free', groups: ['fixes'], view: 'ds', sub: 'Included with any order.' }
+];
+const groupHTML = g => `<div class="pgroup" aria-labelledby="g-${g.id}"${g.type === 'radio' ? ' role="radiogroup"' : ''}>${TABS.find(t => t.groups.includes(g.id)).groups.length > 1 ? `<h2 id="g-${g.id}">${esc(g.title)}<small>${esc(g.sub)}</small></h2>` : `<span id="g-${g.id}" hidden>${esc(g.title)}</span>`}`
   + (g.needs ? `<p class="gneed" data-gneed="${g.needs}" hidden>Tick “${esc(byId[g.needs].name)}” to choose.</p>` : '')
-  + `${g.items.map(i => itemHTML(i, g)).join('')}</section>`).join('');
+  + `<div class="pcards">${g.items.map(i => itemHTML(i, g)).join('')}</div></div>`;
+document.getElementById('items').innerHTML = TABS.map(t => `<section class="panel" role="tabpanel" id="panel-${t.id}" data-panel="${t.id}" hidden><p class="psub">${esc(t.sub)}</p><div class="prow">${t.groups.map(id => groupHTML(GROUPS.find(g => g.id === id))).join('')}</div></section>`).join('');
+document.getElementById('dtabs').innerHTML = TABS.map(t => `<button type="button" role="tab" data-tab="${t.id}" aria-controls="panel-${t.id}">${esc(t.label)}<span>${GROUPS.filter(g => t.groups.includes(g.id)).reduce((n, g) => n + g.items.length, 0)}</span></button>`).join('');
+
+let VIEW = 'pv';
+function showView(v) {
+  VIEW = v;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+  syncViews();
+}
+function syncViews() {
+  const pvOn = st.checks.has('carousel');
+  document.getElementById('viewPv').hidden = VIEW !== 'pv' || !pvOn;
+  document.getElementById('viewOff').hidden = VIEW !== 'pv' || pvOn;
+  document.getElementById('viewDs').hidden = VIEW !== 'ds';
+  if (VIEW === 'pv' && pvOn && typeof pvFit === 'function') pvFit();
+  if (VIEW === 'ds' && typeof dsFit === 'function') dsFit();
+}
+function showTab(id) {
+  const t = TABS.find(x => x.id === id);
+  document.querySelectorAll('#dtabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+  document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== id; });
+  if (t.view) showView(t.view);
+}
+document.getElementById('dtabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+document.querySelector('.viewtabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) showView(b.dataset.view); });
+/* "Show me in the preview" on an extra: switch to the dashboard first (the demo then outlines it) */
+document.getElementById('items').addEventListener('click', e => { if (e.target.closest('[data-show]')) showView('ds'); }, true);
+function openSheet(open) { document.getElementById('summary').hidden = !open; document.getElementById('sheetBg').hidden = !open; if (open) document.getElementById('copy').focus({ preventScroll: true }); }
+document.getElementById('review').addEventListener('click', () => openSheet(true));
+document.getElementById('sheetX').addEventListener('click', () => openSheet(false));
+document.getElementById('sheetBg').addEventListener('click', () => openSheet(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('summary').hidden) openSheet(false); });
 
 /* an item (or a whole group) that needs another item counts only with it;
    the tile look and the menu come with the featured listings and only with them */
@@ -817,6 +893,7 @@ function render() {
   document.getElementById('barTotal').textContent = peso(total);
   pvSync();
   dsSync();
+  syncViews();
   save();
 }
 function summaryText() {
@@ -876,7 +953,13 @@ function pvFit() {
   const frame = document.getElementById('pvFrame'), stage = document.getElementById('pvStage');
   const w = PV.mode === 'phone' ? 390 : 1120;
   const fw = frame.clientWidth;
-  const s = Math.min(1, fw / w);
+  let s = Math.min(1, fw / w);
+  /* in the configurator, also fit the height left above the dock (never below 55%) */
+  const views = document.getElementById('views');
+  if (views && stage.offsetHeight) {
+    const avail = views.clientHeight - (frame.getBoundingClientRect().top - views.getBoundingClientRect().top) - 20;
+    if (avail > 0) s = Math.max(Math.min(s, avail / stage.offsetHeight), Math.min(s, .55));
+  }
   stage.style.width = w + 'px';
   stage.style.transform = 'scale(' + s + ')';
   stage.style.marginLeft = Math.max(0, (fw - w * s) / 2) + 'px';
@@ -890,7 +973,7 @@ function pvSync() {
   const key = st.radio.tile + '|' + st.radio.nav;
   if (key !== PV.key) { PV.key = key; pvBuild(); } else pvFit();
 }
-document.getElementById('g-nav').closest('section').insertAdjacentHTML('afterend', PV_HTML);
+document.getElementById('viewPv').innerHTML = PV_HTML;
 document.getElementById('pvStage').addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) pvGo(Number(b.dataset.to)); });
 document.getElementById('pvStage').addEventListener('animationend', e => { if (e.animationName === 'fbar') pvGo(PV.idx + 1); });
 document.getElementById('pv').addEventListener('click', e => { const b = e.target.closest('[data-pv]'); if (b) { PV.mode = b.dataset.pv; pvFit(); } });
@@ -1200,7 +1283,7 @@ const DS_HTML = `<section class="group" id="ds" aria-labelledby="dsH">
   <div class="ds-frame cut" id="dsFrame"><div class="ds-stage" id="dsStage"></div></div>
   <p class="pv-note">Try the tabs, the search, Mark sold, Price, the Stale tile or the ⋯ menu. Nothing here touches your store. <button type="button" class="ds-reset" data-dsreset>Reset the demo</button></p>
 </section>`;
-document.getElementById('g-up').closest('section').insertAdjacentHTML('afterend', DS_HTML);
+document.getElementById('viewDs').innerHTML = DS_HTML;
 const dsStage = document.getElementById('dsStage');
 dsStage.addEventListener('click', dsAct);
 dsStage.addEventListener('input', e => {
@@ -1260,6 +1343,8 @@ document.getElementById('copy').addEventListener('click', async () => {
   }
 });
 render();
+showTab('ready');
+showView('pv');
 </script>
 
 </body>
