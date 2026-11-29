@@ -593,6 +593,69 @@ details li::before{content:"";position:absolute;left:0;top:.62em;width:6px;heigh
 .ds-stage .ds-pager .ds-b:disabled{opacity:.4;cursor:default}
 @container dstage (max-width:760px){.ds-pager{justify-content:center}.ds-pager>span:first-child{width:100%;text-align:center}}
 
+/* ── "What changed" view ── */
+.wc{display:grid;gap:22px;max-width:1100px;margin:0 auto}
+.wc-sec{display:grid;gap:12px;padding:18px;background:var(--surface);border:1px solid var(--line);scroll-margin-top:12px}
+.wc-sec.flash{border-color:var(--gold)}
+.wc-h h3{font:800 18px var(--font-display)}
+.wc-h p{margin-top:4px;font-size:13.5px;color:var(--soft);max-width:72ch}
+/* bulk */
+.wc-bulk{display:grid;gap:10px;max-width:640px}
+.wc-rows{display:grid;gap:6px}
+.wc-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 12px;background:var(--surface2);border:1px solid var(--line);cursor:pointer;user-select:none}
+.wc-row:hover{border-color:#34404D}
+.wc-row.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--surface2))}
+.wc-ck{width:18px;height:18px;display:grid;place-items:center;border:1.5px solid #3A4654;background:var(--bg);clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.wc-ck::after{content:"";width:5px;height:9px;margin-top:-2px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0}
+.wc-row.on .wc-ck{background:var(--accent);border-color:var(--accent)}
+.wc-row.on .wc-ck::after{opacity:1}
+.wc-row b{font:700 14px var(--font-display);text-transform:uppercase;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wc-code{font:600 10.5px var(--font-ui);letter-spacing:.1em;color:var(--mut)}
+.wc-pr{font:800 14px var(--font-display);font-variant-numeric:tabular-nums}
+.wc-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;background:#0D1218;border:1px solid #2C3846;font-size:13px}
+.wc-bar .wc-n{font:800 20px var(--font-display)}
+.wc-bar span{color:var(--soft)}
+.wc-bar button{padding:7px 11px;border:1px solid var(--line);font:600 10px var(--font-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.wc-bar button:first-of-type{margin-left:auto}
+.wc-bar button.go{background:var(--accent-btn);border-color:var(--accent-btn);color:#fff}
+.wc-bar button.u{color:var(--accent);border-color:transparent;font-size:11px}
+.wc-hint,.wc-empty{font-size:12.5px;color:var(--mut)}
+/* filters before / after */
+.wc-ba{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.wc-fl{display:grid;gap:8px}
+.wc-flh{font:700 10px var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.wc-fl.after .wc-flh{color:var(--ok)}
+.wc-shop{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px;background:var(--bg);border:1px solid var(--line)}
+.wc-side{display:grid;align-content:start;gap:4px}
+.wc-sl{font:600 9.5px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+.wc-f{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--soft);cursor:pointer;padding:3px 0}
+.wc-f input{accent-color:var(--accent)}
+.wc-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.wc-chips.in{display:inline-flex;margin:0 0 0 6px;vertical-align:middle}
+.wc-chip{font:600 10px var(--font-ui);padding:3px 6px;color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 12%,var(--surface2))}
+.wc-count{font:600 12px var(--font-ui);color:var(--soft);margin-bottom:8px;min-height:22px}
+.wc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.wc-grid i{height:46px;background:var(--surface2);border:1px solid var(--line)}
+.wc-grid.replay i{animation:wcIn .5s ease both}
+.wc-grid.replay i:nth-child(2){animation-delay:.08s}.wc-grid.replay i:nth-child(3){animation-delay:.16s}
+.wc-grid.replay i:nth-child(4){animation-delay:.24s}.wc-grid.replay i:nth-child(5){animation-delay:.32s}.wc-grid.replay i:nth-child(6){animation-delay:.4s}
+@keyframes wcIn{from{opacity:0;transform:translateY(10px)}}
+/* wording table */
+.wc-tw{overflow-x:auto}
+.wc-t{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+.wc-t th{text-align:left;font:600 10px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line)}
+.wc-t td{padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.wc-t td:first-child{color:var(--mut);white-space:nowrap;font-size:12px}
+.wc-t td.old{color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(255,70,85,.5)}
+.wc-t td.new{color:var(--ink)}
+@media (max-width:760px){
+  .wc-sec{padding:14px}
+  .wc-ba{grid-template-columns:1fr}
+  .wc-row{grid-template-columns:20px minmax(0,1fr) auto}
+  .wc-code{display:none}
+}
+@media (prefers-reduced-motion:reduce){.wc-grid.replay i{animation:none}}
+
 /* the Tabs menu on every screen (on a phone the store uses tabs either way) */
 .stage.navtabs .car{gap:0}
 .stage.navtabs .idx{order:-1;position:relative;z-index:2;display:flex;align-items:flex-end;margin-bottom:-1px}
@@ -609,13 +672,14 @@ details li::before{content:"";position:absolute;left:0;top:.62em;width:6px;heigh
 <div class="app">
   <header class="top gut">
     <div><p class="eyebrow">Prepared for KL Armory · 29 Nov 2026</p><h1>Pick your add-ons</h1></div>
-    <nav class="seg viewtabs" role="tablist" aria-label="Preview"><button type="button" role="tab" data-view="pv">Marketplace</button><button type="button" role="tab" data-view="ds">Seller Dashboard</button></nav>
+    <nav class="seg viewtabs" role="tablist" aria-label="Preview"><button type="button" role="tab" data-view="pv">Marketplace</button><button type="button" role="tab" data-view="ds">Seller Dashboard</button><button type="button" role="tab" data-view="wc">What changed</button></nav>
     <a class="ext" href="https://splendorous-pudding-b50e02.netlify.app" target="_blank" rel="noopener">Open the full preview site ↗</a>
   </header>
   <main class="views gut" id="views">
     <div class="view" id="viewPv"></div>
     <div class="view" id="viewOff" hidden><div class="voff"><div><b>The featured preview is off</b>Tick “Up to 5 featured listings” in Ready now to see it.</div></div></div>
     <div class="view" id="viewDs" hidden></div>
+    <div class="view" id="viewWc" hidden></div>
   </main>
   <footer class="dock">
     <div class="dock-head gut">
@@ -798,6 +862,8 @@ function load() {
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ checks: [...st.checks], radio: st.radio })); } catch { /* fine without it */ } }
 
+/* built items each point at their own preview */
+const GOTO = { bulk: 'wc:wc-bulk', carousel: 'pv:', filters: 'wc:wc-filters', editor: 'wc:wc-editor' };
 function itemHTML(i, g) {
   const aria = `aria-labelledby="nm-${i.id}" aria-describedby="ln-${i.id}"`;
   const input = g.type === 'radio' ? `<input type="radio" name="${g.id}" id="opt-${i.id}" value="${i.id}" ${aria}>`
@@ -812,12 +878,13 @@ function itemHTML(i, g) {
       ${i.needs ? `<span class="need">Needs “${esc(byId[i.needs].name)}”.</span>` : ''}
     </label>
     ${g.id === 'up' ? `<div class="see"><button type="button" data-show="${i.id}">Show me in the preview</button></div>` : ''}
+    ${GOTO[i.id] ? `<div class="see"><button type="button" data-goto="${GOTO[i.id]}">Show me in the preview</button></div>` : ''}
     ${i.details ? `<details><summary>What’s included</summary><ul>${i.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul></details>` : ''}
   </div>`;
 }
 /* dock tabs: each shows one or more groups, and points the preview at what they change */
 const TABS = [
-  { id: 'ready', label: 'Ready now', groups: ['ready'], view: null, sub: 'Already built. Untick anything you don’t want.' },
+  { id: 'ready', label: 'Ready now', groups: ['ready'], view: 'wc', sub: 'Already built. Untick anything you don’t want.' },
   { id: 'featured', label: 'Featured look', groups: ['tile', 'nav'], view: 'pv', sub: 'Comes with “Up to 5 featured listings”. Watch the preview change as you pick.' },
   { id: 'extras', label: 'Dashboard extras', groups: ['up'], view: 'ds', sub: 'Optional. Tick one and the Seller Dashboard preview shows it.' },
   { id: 'free', label: 'Free', groups: ['fixes'], view: 'ds', sub: 'Included with any order.' }
@@ -839,6 +906,7 @@ function syncViews() {
   document.getElementById('viewPv').hidden = VIEW !== 'pv' || !pvOn;
   document.getElementById('viewOff').hidden = VIEW !== 'pv' || pvOn;
   document.getElementById('viewDs').hidden = VIEW !== 'ds';
+  document.getElementById('viewWc').hidden = VIEW !== 'wc';
   if (VIEW === 'pv' && pvOn && typeof pvFit === 'function') pvFit();
   if (VIEW === 'ds' && typeof dsFit === 'function') dsFit();
 }
@@ -852,6 +920,18 @@ document.getElementById('dtabs').addEventListener('click', e => { const b = e.ta
 document.querySelector('.viewtabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) showView(b.dataset.view); });
 /* "Show me in the preview" on an extra: switch to the dashboard first (the demo then outlines it) */
 document.getElementById('items').addEventListener('click', e => { if (e.target.closest('[data-show]')) showView('ds'); }, true);
+document.getElementById('items').addEventListener('click', e => {
+  const b = e.target.closest('[data-goto]');
+  if (!b) return;
+  const [v, anchor] = b.dataset.goto.split(':');
+  showView(v);
+  if (!anchor) return;
+  const el = document.getElementById(anchor);
+  if (!el) return;
+  el.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
+  el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 1600);
+});
 function openSheet(open) { document.getElementById('summary').hidden = !open; document.getElementById('sheetBg').hidden = !open; if (open) document.getElementById('copy').focus({ preventScroll: true }); }
 document.getElementById('review').addEventListener('click', () => openSheet(true));
 document.getElementById('sheetX').addEventListener('click', () => openSheet(false));
@@ -1324,6 +1404,88 @@ if (window.ResizeObserver) {
   dro.observe(document.getElementById('dsFrame'));
   dro.observe(dsStage);
 }
+
+/* ── "What changed": the three built items Kent can't see elsewhere in the mixer.
+   1. bulk select (a small working version), 2. filters before/after, 3. editor wording. ── */
+const WC_ROWS0 = [
+  ['K216', 'Student budget acc', 2100], ['K204', 'Champions 2021 set', 18500], ['K212', 'Full prem vault', 31500],
+  ['K203', 'High rank main', 24000], ['K219', 'Reaver pack', 9800]
+];
+const WC = { rows: WC_ROWS0.map(r => r.slice()), sel: new Set(), last: null, ask: false, f: { before: [], after: [] } };
+const WC_WORDS = [
+  ['Layout badge (hover)', 'AUTO resolves to TILES — the catalog layout was removed.', 'AUTO is using Tiles. Pick a layout from the list to change it.'],
+  ['Colour swatches (hover)', 'High Ranks', 'High Ranks — sets the card colours and the marketplace category buyers filter by'],
+  ['Layout list (hover)', 'Card layout', 'Card layout: how the skins are arranged. AUTO picks one for you.'],
+  ['More menu', 'Listing face…', 'Cover image…'],
+  ['More menu', 'Requirements…', 'Account requirements… (with a hint: buyers filter the marketplace by these)'],
+  ['More menu', 'Copy post text', 'Copy Facebook post'],
+  ['More menu', 'Import account', 'Import Riot account…'],
+  ['More menu', 'Load draft', 'Load saved draft'],
+  ['Feature checkbox', 'Feature on marketplace (unpins the current featured)', 'Feature on the marketplace (the featured carousel shows up to 5; a 6th drops the oldest)'],
+  ['Player cards option', 'Show my full player-card collection on the published page', 'Show all my player cards on the listing page'],
+  ['Phone form, top', 'Tap any field to edit — changes land on the real card. Preview shows it; Export/Publish capture it.', 'Tap a field to edit it. Preview shows the finished card; Export and Publish use exactly that.'],
+  ['Phone form, look', 'Themes, layout and the resolved badge are the real topbar controls — relocated here on phones.', 'Theme sets the card colours and its marketplace category. Layout sets how the skins are arranged.'],
+  ['Price window', 'This sets the listing’s real price — the marketplace foot, the list view and Quick View all read it. The line printed on the card follows automatically.', 'Buyers see this price on the marketplace and the listing page. The price line printed on the card updates to match.'],
+  ['Requirements window', 'Tag this listing’s account attributes. Buyers filter by account type, WTR, receipts and Premier; change-name readiness is tracked here too. This dialog is the only place these are set…', 'Buyers can filter the marketplace by these. They are set only here: clicking WTR, Receipts or Premier on the card opens this window. Change-name readiness is kept here too.'],
+  ['Skin tier filter', 'click = only · 2nd = & above · 3rd = clear', '1 click: only this tier · 2: this tier and up · 3: clear']
+];
+const WC_FILTERS = ['Gold', 'Platinum', 'Diamond', 'Ascendant'];
+
+function wcBulk() {
+  const n = WC.sel.size;
+  const rows = WC.rows.map(([c, t, p]) => `<div class="wc-row${WC.sel.has(c) ? ' on' : ''}" data-wc="pick" data-code="${c}"><span class="wc-ck"></span><b>${esc(t)}</b><span class="wc-code">${c}</span><span class="wc-pr">${peso(p)}</span></div>`).join('')
+    || '<p class="wc-empty">All archived. Press Undo to bring them back.</p>';
+  let bar = '';
+  if (WC.last) bar = `<div class="wc-bar"><span>${WC.last.n} ${WC.last.n === 1 ? 'listing' : 'listings'} ${WC.last.word}.</span>${WC.last.undo ? '<button type="button" data-wc="undo" class="u">Undo</button>' : ''}<button type="button" data-wc="x">✕</button></div>`;
+  else if (WC.ask) bar = `<div class="wc-bar"><span>Mark <b>${n}</b> sold? They move to Sold.</span><button type="button" class="go" data-wc="sold">Mark ${n} sold</button><button type="button" data-wc="cancel">Cancel</button></div>`;
+  else if (n) bar = `<div class="wc-bar"><b class="wc-n">${n}</b><span>selected · ${peso(WC.rows.filter(r => WC.sel.has(r[0])).reduce((s, r) => s + r[2], 0))}</span><button type="button" data-wc="arch">Archive</button><button type="button" data-wc="ask">Mark sold</button><button type="button" data-wc="x">✕</button></div>`;
+  return `<div class="wc-bulk"><div class="wc-rows">${rows}</div>${bar || '<p class="wc-hint">Tick two or three listings.</p>'}</div>`;
+}
+function wcFilters(which) {
+  const on = WC.f[which];
+  const chips = on.map(f => `<span class="wc-chip">${f} ×</span>`).join('');
+  const before = which === 'before';
+  return `<div class="wc-fl ${which}">
+    <p class="wc-flh">${before ? 'Before' : 'After'}</p>
+    <div class="wc-shop">
+      <div class="wc-side">${before && on.length ? `<div class="wc-chips">${chips}</div>` : ''}<p class="wc-sl">Current rank</p>${WC_FILTERS.map(f => `<label class="wc-f"><input type="checkbox" data-wcf="${which}" value="${f}"${on.includes(f) ? ' checked' : ''}> ${f}</label>`).join('')}</div>
+      <div class="wc-main"><p class="wc-count">${on.length ? 6 - on.length : 12} listings${!before && on.length ? ` <span class="wc-chips in">${chips}</span>` : ''}</p>
+        <div class="wc-grid${before && WC.f.anim ? ' replay' : ''}">${'<i></i>'.repeat(6)}</div></div>
+    </div></div>`;
+}
+function wcRender() {
+  const host = document.getElementById('viewWc');
+  host.innerHTML = `<div class="wc">
+    <section class="wc-sec" id="wc-bulk"><div class="wc-h"><h3>Select many listings at once</h3><p>Tick listings, then act on all of them. Archive comes with Undo; Mark sold asks first, inside the bar.</p></div>${wcBulk()}</section>
+    <section class="wc-sec" id="wc-filters"><div class="wc-h"><h3>Filters that don’t jump</h3><p>Click a rank filter on each side. Before, a chip row appears above the filters and pushes them down, and the cards replay their fade. After, the chip sits next to the count and nothing moves.</p></div>
+      <div class="wc-ba">${wcFilters('before')}${wcFilters('after')}</div></section>
+    <section class="wc-sec" id="wc-editor"><div class="wc-h"><h3>Plain-English card editor</h3><p>Only the words change. Every control stays where it is.</p></div>
+      <div class="wc-tw"><table class="wc-t"><thead><tr><th>Where</th><th>Before</th><th>After</th></tr></thead><tbody>${WC_WORDS.map(([w, a, b]) => `<tr><td>${esc(w)}</td><td class="old">${esc(a)}</td><td class="new">${esc(b)}</td></tr>`).join('')}</tbody></table></div></section>
+  </div>`;
+  WC.f.anim = false;
+}
+document.getElementById('viewWc').addEventListener('click', e => {
+  const t = e.target.closest('[data-wc]');
+  if (!t) return;
+  const a = t.dataset.wc;
+  if (a === 'pick') { const c = t.dataset.code; WC.last = null; WC.ask = false; if (WC.sel.has(c)) WC.sel.delete(c); else WC.sel.add(c); }
+  else if (a === 'arch') { const gone = WC.rows.filter(r => WC.sel.has(r[0])); WC.last = { n: gone.length, word: 'archived', undo: WC.rows.slice() }; WC.rows = WC.rows.filter(r => !WC.sel.has(r[0])); WC.sel.clear(); }
+  else if (a === 'ask') WC.ask = true;
+  else if (a === 'cancel') WC.ask = false;
+  else if (a === 'sold') { const n = WC.sel.size; WC.rows = WC.rows.filter(r => !WC.sel.has(r[0])); WC.sel.clear(); WC.ask = false; WC.last = { n, word: 'marked sold' }; }
+  else if (a === 'undo') { WC.rows = WC.last.undo; WC.last = null; }
+  else if (a === 'x') { WC.sel.clear(); WC.last = null; WC.ask = false; if (!WC.rows.length) WC.rows = WC_ROWS0.map(r => r.slice()); }
+  wcRender();
+});
+document.getElementById('viewWc').addEventListener('change', e => {
+  const t = e.target.closest('[data-wcf]');
+  if (!t) return;
+  const list = WC.f[t.dataset.wcf];
+  if (t.checked) list.push(t.value); else list.splice(list.indexOf(t.value), 1);
+  if (t.dataset.wcf === 'before') WC.f.anim = true;
+  wcRender();
+});
+wcRender();
 
 document.getElementById('copy').addEventListener('click', async () => {
   const text = summaryText();
