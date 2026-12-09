@@ -11,7 +11,3 @@
 # Fonts aren't hashed: cache for 30 days, not forever.
 /fonts/*
   Cache-Control: public, max-age=2592000
-
-# Client add-on page: shared by link only, kept out of search.
-/kl-armory-2027-update/*
-  X-Robots-Tag: noindex, nofollow
