@@ -48,32 +48,36 @@ const accentVar =
   <summary>
     <span class="journey-drop" aria-hidden="true"></span>
 
-    <div class="flex min-w-0 flex-1 items-start gap-2">
+    <div class="flex min-w-0 flex-1 items-start gap-2 max-sm:basis-full max-sm:pr-6">
       <span class="journey-marker" aria-hidden="true" style={`--marker-c: ${accentVar}`}></span>
       <div class="min-w-0">
-        <h3 class="text-h3 font-medium fg line-clamp-2">{title}</h3>
-        <p class="text-sm muted line-clamp-2">{company} · {location}</p>
+        <h3 class="text-h3 font-medium fg sm:line-clamp-2">{title}</h3>
+        <p class="text-[13px] muted sm:line-clamp-2">{company} · {location}</p>
       </div>
     </div>
 
-    <span class="flex shrink-0 items-center gap-2 self-start">
+    {/* Phones: the date drops under the company line (order-2) and the
+        chevron pins to the row's top-right, so the title gets the full width. */}
+    <span class="flex shrink-0 items-center gap-2 self-start max-sm:order-2 max-sm:pl-[18px]">
       {date.includes("Present") ? (
-        <SecretTooltip trigger={date} reveal={secrets.present.reveal} passive />
+        <span class="journey-now">
+          <SecretTooltip trigger={date} reveal={secrets.present.reveal} passive />
+        </span>
       ) : (
         <span class="journey-pill">{date}</span>
       )}
-      <Icon name="chevron-down" class="row-chevron w-3.5 h-3.5 shrink-0" />
+      <Icon name="chevron-down" class="row-chevron w-3.5 h-3.5 shrink-0 max-sm:absolute max-sm:right-0 max-sm:top-[5px]" />
     </span>
   </summary>
 
   <div class="journey-body mt-3 pb-1 space-y-3 max-w-[68ch]">
-    <p class="text-[14px] muted leading-[1.7]"><Terms text={description} /></p>
+    <p class="text-[15px] muted leading-[1.65]"><Terms text={description} /></p>
 
     {
       details.length > 0 && (
         <ul class="space-y-2">
           {details.map((item) => (
-            <li class="flex items-start gap-2 text-[14px] muted leading-[1.7]">
+            <li class="flex items-start gap-2 text-[15px] muted leading-[1.65]">
               <span
                 class="mt-[7px] w-1 h-1 rounded-full shrink-0"
                 style={`background-color: ${accentVar}`}
@@ -89,9 +93,7 @@ const accentVar =
       tech.length > 0 && (
         <div class="flex flex-wrap gap-1.5">
           {tech.map((t) => (
-            <span class="px-2 py-0.5 border hairline rounded-[var(--radius)] text-[12px] faint">
-              {t}
-            </span>
+            <span class="card-chip">{t}</span>
           ))}
         </div>
       )

@@ -24,13 +24,13 @@ const nameLast = nameWords.splice(Math.min(1, nameWords.length - 1)).join(" ");
 ---
 
 <section id="hero" class="pt-2">
-  <div class="flex items-center gap-3 leading-relaxed">
+  <div class="flex items-center gap-3 leading-relaxed max-sm:flex-col max-sm:items-start max-sm:gap-3.5">
     <button
       type="button"
       id="avatar-egg"
       aria-label={`${name} profile picture`}
       data-ui-sound="none"
-      class="relative shrink-0 cursor-default overflow-hidden rounded-full max-md:aspect-square max-md:self-stretch max-md:max-w-[80px] md:w-12 md:h-12"
+      class="relative shrink-0 cursor-default overflow-hidden rounded-full w-16 h-16 sm:max-md:w-auto sm:max-md:h-auto sm:max-md:aspect-square sm:max-md:self-stretch sm:max-md:max-w-[80px] md:w-12 md:h-12"
     >
       <img
         src={contact.profileImage}
@@ -57,7 +57,7 @@ const nameLast = nameWords.splice(Math.min(1, nameWords.length - 1)).join(" ");
     <div class="flex flex-col min-w-0">
       <h1
         id="hero-name"
-        class="text-h1 md:text-h1-lg font-semibold tracking-[-0.02em] leading-[1.15]"
+        class="text-[28px] sm:text-h1 md:text-h1-lg font-semibold tracking-[-0.02em] leading-[1.15]"
       >
         {nameWords.join(" ")}{nameWords.length ? " " : ""}<span class="inline-flex items-center gap-1 whitespace-nowrap"
           >{nameLast}<VerifiedBadge /></span
@@ -94,7 +94,7 @@ const nameLast = nameWords.splice(Math.min(1, nameWords.length - 1)).join(" ");
     <span class="max-sm:basis-full">{hub.availability}</span>
   </p>
 
-  <div class="hero-actions mt-6 flex flex-wrap items-center gap-x-3 gap-y-2.5 text-[13px] max-sm:flex-col max-sm:items-stretch">
+  <div class="hero-actions mt-6 flex flex-wrap items-center gap-x-3 gap-y-2.5 text-[13px] max-sm:gap-x-5 max-sm:gap-y-3">
     <a
       href="#contact"
       data-ui-sound="crisp"
@@ -112,9 +112,7 @@ const nameLast = nameWords.splice(Math.min(1, nameWords.length - 1)).join(" ");
     }
   </div>
 
-  <div
-    class="mt-10 pt-6 border-t hairline grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-6"
-  >
+  <div class="stats-grid mt-10 border-t hairline grid grid-cols-2 sm:grid-cols-6">
     {hubStats.map((s) => <StatCounter stat={s} />)}
   </div>
 

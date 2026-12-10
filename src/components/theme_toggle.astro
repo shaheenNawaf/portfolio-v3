@@ -21,7 +21,7 @@ import Icon from "./icon.astro";
   };
 
   ready(() => {
-    document.getElementById("theme-toggle")?.addEventListener("click", () => {
+    const apply = () => {
       const root = document.documentElement;
       const dark = !root.classList.contains("dark");
       root.classList.toggle("dark", dark);
@@ -35,6 +35,12 @@ import Icon from "./icon.astro";
         if (localStorage.getItem("consent") === "all")
           localStorage.setItem("theme", dark ? "dark" : "light");
       } catch {}
+    };
+    // Crossfade the whole page in one pass where View Transitions exist.
+    document.getElementById("theme-toggle")?.addEventListener("click", () => {
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (document.startViewTransition && !calm) document.startViewTransition(apply);
+      else apply();
     });
   });
 </script>

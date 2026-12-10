@@ -182,6 +182,8 @@ export type Stat = (typeof hubStats)[number];
 export interface Social {
   id: string;
   label: string;
+  /** Shorter label for tight spots (the mobile menu's half-width buttons). */
+  shortLabel?: string;
   href: string;
   icon: 'github' | 'linkedin' | 'mail' | 'doc';
   tint: 'gh' | 'li' | 'mail' | 'doc';
@@ -233,6 +235,7 @@ export const socials: Social[] = [
   {
     id: 'resume-swe',
     label: 'Software Eng resume',
+    shortLabel: 'Eng resume',
     href: resumes.software,
     icon: 'doc',
     tint: 'doc',

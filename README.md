@@ -17,9 +17,9 @@ Built for recruiters who want to see both sides of the same person.
 ## Features
 
 - **Dual-lane identity:** blue marks software items/links, orange marks marketing items/links — as category accents on a single page (work filters, timeline markers, skills groups, fit lanes).
-- **Sidebar navigation:** fixed 12.75rem left rail (no name, no divider, no container — it sits flat on the page background) whose single list is a vertical timeline — line + node per entry with an accent progress line — covering the on-page sections; below 1024px it becomes a bottom sheet (grabber + left-edge swipe-in, drag-down to dismiss) opened by a bottom-left button. At ≥1280px the rail docks 20px left of the centred content column and travels with it; at 1024–1279px it docks at the viewport edge.
-- **Reference-style Works grid:** 2-column cards with hover-reveal thumbnails (hidden at rest, 70% on hover), 3D tilt, shadow bloom, sticker-peel corner, and expandable full-width case-study bodies (Problem/Solution/Impact, gallery, Live/GitHub links). Three showcase case studies open first (desktop), then the archive with the software and marketing lanes interleaved; on phones the grid becomes a swipe strip.
-- **Faint section dividers:** a 1px hairline between every section, revealed on scroll with its section.
+- **Sidebar navigation:** fixed 12.75rem left rail (no name, no divider, no container — it sits flat on the page background) whose single list is a vertical timeline — line + node per entry with an accent progress line — covering the on-page sections; below 1024px it becomes a full-width bottom sheet (large section rows, quiet link buttons, labelled theme/sound; grabber + left-edge swipe-in, drag-down to dismiss) opened by a bottom-left button. At ≥1280px the rail docks 20px left of the centred content column and travels with it; at 1024–1279px it docks at the viewport edge.
+- **Reference-style Works grid:** 2-column cards with hover-reveal thumbnails (hidden at rest, 70% on hover), 3D tilt, shadow bloom, sticker-peel corner, and expandable full-width case-study bodies (Problem/Solution/Impact, gallery, Live/GitHub links). The lead case study opens first (desktop; tall media capped), then the other showcase cards and the archive with the software and marketing lanes interleaved; on phones the grid becomes a swipe strip.
+- **Spacing-only rhythm:** no rules between sections; generous gaps (64px phone, 88px desktop) separate them.
 - **Scroll reveals:** IntersectionObserver-driven fade + blur + rise, staggered. No animation library.
 - **Light + dark themes:** class-based, system default, persisted, FOUC-free via a blocking head script.
 - **Sticker link pills:** GitHub / LinkedIn / Email / resumes as brand-tinted pills with press physics and hover preview popovers.
@@ -42,7 +42,6 @@ src/
     journey_row.astro        # Expandable experience timeline row
     secret_swap.astro        # Blur-crossfade word swap
     secret_tooltip.astro     # Dotted-underline joke tooltip
-    section_divider.astro    # Faint 1px per-section divider
     section_head.astro       # Section title + subtitle + See-all button
     site_footer.astro        # Data-driven footer links + easter-egg trigger
     site_sidebar.astro       # Fixed rail + mobile drawer (replaces top nav)

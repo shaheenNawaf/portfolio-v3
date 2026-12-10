@@ -2,7 +2,6 @@
 import BaseLayout from "../layouts/layout.astro";
 import HeroHome from "../components/hero_home.astro";
 import FitLanes from "../components/fit_lanes.astro";
-import SectionDivider from "../components/section_divider.astro";
 import SectionHead from "../components/section_head.astro";
 import SecretTooltip from "../components/secret_tooltip.astro";
 import CategorySwitcher from "../components/category_switcher.astro";
@@ -37,16 +36,14 @@ const workCategories = [
   title={`${name} | Full-Stack Developer & Growth Marketer`}
   description="Full-stack developer (Flutter, Next.js) and growth marketer (4:1 ROAS, $355K campaign volume) in Davao, Philippines. 2 live SaaS products. Open to remote roles in SEA."
 >
-  <main id="main" class="wrap flex flex-col gap-8 sm:gap-10 pt-10 md:pt-16 pb-4">
+  <main id="main" class="wrap flex flex-col gap-16 sm:gap-22 pt-10 md:pt-16 pb-4">
     <HeroHome />
 
     <div data-reveal>
-      <SectionDivider />
       <FitLanes />
     </div>
 
     <div data-reveal>
-      <SectionDivider />
       <section id="work">
         <SectionHead
           title="Selected work"
@@ -56,7 +53,7 @@ const workCategories = [
         <div class="mt-6 work-strip" data-project-grid>
           {
             showcase.map((p, i) => (
-              <WorkCard {...p} index={i} featured={true} />
+              <WorkCard {...p} index={i} featured={true} open={i === 0} />
             ))
           }
           {
@@ -69,11 +66,11 @@ const workCategories = [
           Swipe for more →
         </p>
         <script is:inline>
-          // Featured cards render open (desktop case studies); collapse them on
-          // phones before first paint so the strip doesn't jump on load.
+          // The lead case study renders open (desktop); collapse it on phones
+          // before first paint so the strip doesn't jump on load.
           if (!window.matchMedia("(min-width: 640px)").matches) {
             document
-              .querySelectorAll(".work-strip > .work-card[data-featured='true']")
+              .querySelectorAll(".work-strip > .work-card[data-lead='true']")
               .forEach(function (c) { c.removeAttribute("open"); });
           }
         </script>
@@ -81,7 +78,6 @@ const workCategories = [
     </div>
 
     <div data-reveal>
-      <SectionDivider />
       <section id="experience">
         <SectionHead
           title="Experience"
@@ -112,12 +108,10 @@ const workCategories = [
     </div>
 
     <div data-reveal>
-      <SectionDivider />
       <SkillsGrid />
     </div>
 
     <div data-reveal>
-      <SectionDivider />
       <section id="contact">
         <p class="text-[13px] font-medium muted">
           <SecretTooltip
@@ -127,7 +121,7 @@ const workCategories = [
         </p>
         <div class="mt-2">
           <BookCall defaultInterest="hybrid" title="Let's talk">
-            <p slot="direct" class="mt-1.5 text-[13px] muted leading-relaxed">
+            <p slot="direct" class="mt-1.5 text-[14px] muted leading-relaxed">
               {hub.appointmentUrl ? "Send a short note or book a time" : "Send a short note"}, or
               email <CopySwap value={contact.email} hint="yep, click it to copy my email" />.
               Replies within 24–48 hours.
@@ -145,17 +139,17 @@ const workCategories = [
   // Initial open/closed state is set by the inline script under the work strip.
   // Here we only follow breakpoint changes, and never override a card the
   // visitor has opened or closed themselves.
-  const featured = document.querySelectorAll<HTMLElement>(
-    ".work-strip > .work-card[data-featured='true']",
+  const lead = document.querySelectorAll<HTMLElement>(
+    ".work-strip > .work-card[data-lead='true']",
   );
-  featured.forEach((c) =>
+  lead.forEach((c) =>
     c.querySelector("summary")?.addEventListener("click", () => {
       c.dataset.userToggled = "true";
     }),
   );
 
   window.matchMedia("(min-width: 640px)").addEventListener("change", (mq) => {
-    featured.forEach((c) => {
+    lead.forEach((c) => {
       if (c.dataset.userToggled === "true") return;
       c.toggleAttribute("open", mq.matches);
     });
