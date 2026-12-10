@@ -23,6 +23,8 @@ interface Props {
   repoUrl?: string;
   index?: number;
   featured?: boolean;
+  /** Open on load (desktop): only the lead case study. */
+  open?: boolean;
 }
 
 const {
@@ -44,6 +46,7 @@ const {
   repoUrl,
   index = 0,
   featured = false,
+  open = false,
 } = Astro.props;
 
 const thumb =
@@ -90,6 +93,7 @@ const outerAttrs = {
   "data-project-card": id,
   "data-category": category,
   "data-featured": featured ? "true" : "false",
+  "data-lead": open ? "true" : undefined,
   "data-reveal": true,
   // Stagger only within a row of two; cards reveal as they scroll in anyway.
   "style": `--i:${index % 2}; --card-accent:${accentVar}`,
@@ -98,7 +102,7 @@ const outerAttrs = {
 
 {
   hasDepth ? (
-    <details {...outerAttrs} open={featured}>
+    <details {...outerAttrs} open={open}>
       <summary data-ui-sound="crisp">
         <div class:list={[frameClass, { "is-loaded": !thumb }]}>
           <div class="card-pulse" aria-hidden="true" />
@@ -144,24 +148,24 @@ const outerAttrs = {
             {problem && (
               <div>
                 <p class="eyebrow mb-1">Problem</p>
-                <p class="muted leading-[1.7]"><Terms text={problem} /></p>
+                <p class="muted leading-[1.65]"><Terms text={problem} /></p>
               </div>
             )}
             {solution && (
               <div>
                 <p class="eyebrow mb-1">Solution</p>
-                <p class="muted leading-[1.7]"><Terms text={solution} /></p>
+                <p class="muted leading-[1.65]"><Terms text={solution} /></p>
               </div>
             )}
             {impact && (
               <div>
                 <p class="eyebrow mb-1">Impact</p>
-                <p class="muted leading-[1.7]"><Terms text={impact} /></p>
+                <p class="muted leading-[1.65]"><Terms text={impact} /></p>
               </div>
             )}
           </div>
         ) : (
-          <p class="max-w-[68ch] muted leading-[1.7]"><Terms text={description} /></p>
+          <p class="max-w-[68ch] muted leading-[1.65]"><Terms text={description} /></p>
         )}
 
         {listItems.length > 0 && (

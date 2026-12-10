@@ -28,14 +28,14 @@ const navItems = [
 <div
   id="rail-backdrop"
   aria-hidden="true"
-  class="pointer-events-none fixed inset-0 z-40 bg-black/50 opacity-0 transition-opacity duration-200 lg:hidden"
+  class="pointer-events-none fixed inset-0 z-40 bg-black/30 backdrop-blur-[3px] opacity-0 transition-opacity duration-200 lg:hidden"
 >
 </div>
 
 <aside
   id="rail-panel"
   aria-label="Primary"
-  class="fixed bottom-3 left-3 w-[min(17rem,calc(100%-1.5rem))] z-50 flex max-lg:border max-lg:border-[color:var(--border)] max-lg:max-h-[75dvh] max-lg:overflow-y-auto flex-col rounded-[20px] bg-[color:var(--rail-bg)] p-4 lg:top-16 lg:bottom-0 lg:left-0 lg:right-auto lg:w-[12.75rem] lg:max-w-none lg:rounded-none lg:bg-transparent lg:px-5 lg:py-6"
+  class="fixed bottom-2 left-2 right-2 z-50 flex max-lg:max-h-[88dvh] max-lg:overflow-y-auto flex-col rounded-[24px] bg-[color:var(--rail-bg)] px-4 pt-2.5 pb-4 lg:top-16 lg:bottom-0 lg:left-0 lg:right-auto lg:w-[12.75rem] lg:max-w-none lg:rounded-none lg:bg-transparent lg:px-5 lg:py-6"
 >
   <div class="rail-grab lg:hidden" id="rail-grab" aria-hidden="true"></div>
   <button
@@ -54,7 +54,7 @@ const navItems = [
           href={item.href}
           data-spy={item.href}
           aria-current="false"
-          class="rail-link relative flex items-center py-2.5 max-lg:py-3 pl-5 pr-2 text-[13px]"
+          class="rail-link relative flex items-center py-2.5 pl-5 pr-2 text-[13px]"
         >
           {item.label}
         </a>
@@ -62,11 +62,14 @@ const navItems = [
     }
   </nav>
 
-  <div class="rail-stickers mt-7 flex flex-col items-start gap-2.5">
-    {socials.map((s) => <StickerPill social={s} idPrefix="rail-" />)}
+  {/* Desktop: a column of sticker pills. Phones: a 6-track grid of quiet
+      buttons, 3 socials over 2 resumes (see global.css). */}
+  <div class="rail-stickers mt-7 flex flex-col items-start gap-2.5 max-lg:mt-5 max-lg:grid max-lg:grid-cols-6 max-lg:gap-2">
+    <p class="eyebrow col-span-full lg:hidden">Links</p>
+    {socials.map((s) => <StickerPill social={s} idPrefix="rail-" short />)}
   </div>
 
-  <div class="rail-foot mt-6 flex items-center justify-between gap-2">
+  <div class="rail-foot mt-6 flex items-center justify-between gap-2 max-lg:mt-4 max-lg:grid max-lg:grid-cols-2">
     <ThemeToggle />
     <SoundToggle />
   </div>

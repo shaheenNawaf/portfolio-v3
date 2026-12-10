@@ -27,7 +27,7 @@ const defaultId = categories[0]?.id ?? "all";
 ---
 
 <div
-  class="category-switcher flex flex-wrap gap-2"
+  class="category-switcher flex flex-wrap gap-x-5 gap-y-2"
   role="tablist"
   aria-label="Filter items"
   data-target={targetSelector}
@@ -38,7 +38,7 @@ const defaultId = categories[0]?.id ?? "all";
   {
     categories.map((cat, i) => (
       <button
-        class="category-btn px-3 py-1 rounded-full border hairline text-[12px] font-medium muted transition-colors"
+        class="category-btn hit-expand py-1 text-[13px] font-medium"
         role="tab"
         aria-selected={i === 0 ? "true" : "false"}
         data-category={cat.id}
@@ -51,19 +51,24 @@ const defaultId = categories[0]?.id ?? "all";
 </div>
 
 <style>
+  /* Text tabs: the selected filter gets an underline, not a filled pill. */
   .category-btn {
     background: transparent;
     cursor: pointer;
     white-space: nowrap;
+    color: var(--text-faint);
+    box-shadow: inset 0 -1.5px 0 transparent;
+    transition: color 0.15s ease, box-shadow 0.15s ease;
   }
   .category-btn:hover {
     color: var(--text);
-    border-color: var(--border-strong);
   }
   .category-btn[aria-selected="true"] {
-    background-color: var(--text);
-    border-color: var(--text);
-    color: var(--bg);
+    color: var(--text);
+    box-shadow: inset 0 -1.5px 0 var(--text);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .category-btn { transition: none; }
   }
 </style>
 
@@ -98,13 +103,29 @@ const defaultId = categories[0]?.id ?? "all";
         if (valid(stored)) saved = stored as string;
       } catch {}
 
-      const filterItems = (category: string) => {
-        cards.forEach((card) => {
-          const el = card as HTMLElement;
+      const calm = matchMedia("(prefers-reduced-motion: reduce)");
+      // On a click, the cards that stay or come in blur-rise in (a short,
+      // capped stagger) so the swap reads as one motion, not a jump cut.
+      const filterItems = (category: string, animate = false) => {
+        let n = 0;
+        cards.forEach((el) => {
           const cardCategory = el.getAttribute("data-category");
           if (category === "all" || cardCategory === category) {
             el.style.display = "";
             el.classList.add("is-in", "reveal-done");
+            if (animate && !calm.matches)
+              el.animate(
+                [
+                  { opacity: 0, transform: "translateY(6px)", filter: "blur(2px)" },
+                  { opacity: 1, transform: "none", filter: "none" },
+                ],
+                {
+                  duration: 400,
+                  delay: Math.min(n++, 5) * 40,
+                  easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                  fill: "backwards",
+                },
+              );
           } else {
             el.style.display = "none";
           }
@@ -127,6 +148,7 @@ const defaultId = categories[0]?.id ?? "all";
       buttons.forEach((btn) => {
         btn.addEventListener("click", () => {
           const category = btn.getAttribute("data-category") || defaultId;
+          const same = btn.getAttribute("aria-selected") === "true";
 
           buttons.forEach((b) => {
             b.setAttribute("aria-selected", "false");
@@ -135,7 +157,7 @@ const defaultId = categories[0]?.id ?? "all";
           btn.setAttribute("aria-selected", "true");
           btn.tabIndex = 0;
 
-          filterItems(category);
+          filterItems(category, !same);
           try {
             if (localStorage.getItem("consent") === "all")
               localStorage.setItem(storageKey, category);

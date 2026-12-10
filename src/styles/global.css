@@ -21,7 +21,7 @@
   /* Type scale: h1 > h2 > h3 ≥ body, so section heads read as heads. */
   --text-h1: 22px;
   --text-h1-lg: 30px;
-  --text-h2: 18px;
+  --text-h2: 22px;
   --text-h3: 15px;
   --text-body: 15px;
 }
@@ -42,6 +42,7 @@
     --mkt-text: #c2410c;
     --sw: #2563eb;
     --danger: #b91c1c;
+    --now: #16a34a;
     --accent: var(--text);
     --popover: var(--surface);
     --popover-fg: var(--text);
@@ -53,6 +54,11 @@
     --rail: 12.75rem;
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* Motion scale: fast = hover/press feedback, base = small state changes
+       and popovers, slow = surfaces that move (sheet, expand, menu). */
+    --dur-fast: 150ms;
+    --dur-base: 220ms;
+    --dur-slow: 400ms;
     --float-shadow: 0 6px 16px -4px rgb(0 0 0 / 0.12);
     --rail-bg: color-mix(in srgb, var(--bg) 90%, #fff 10%);
     --card-shadow: 0 6px 20px rgb(0 0 0 / 0.1);
@@ -70,6 +76,7 @@
     --mkt-text: #f97316;
     --sw: #60a5fa;
     --danger: #f87171;
+    --now: #22c55e;
     --tint-gh-bg: #3a393e;   --tint-gh-fg: #e9e9ec;   --tint-gh-bd: #4c4b52;
     --tint-li-bg: #172554;   --tint-li-fg: #93c5fd;   --tint-li-bd: #1e3a8a;
     --tint-mail-bg: #431407; --tint-mail-fg: #fdba74; --tint-mail-bd: #7c2d12;
@@ -133,7 +140,7 @@
   .journey-item > summary::after {
     content: ""; position: absolute; top: 10px; left: 0; width: 24px; height: 1px;
     background-color: color-mix(in srgb, var(--text) 40%, transparent);
-    transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease;
+    transform: scaleX(0); transform-origin: left; transition: transform var(--dur-base) ease;
   }
   .journey-item > summary:hover::after { transform: scaleX(1); }
   /* Drop lines run to the NEXT row's connector: row gap (24px) + connector
@@ -141,7 +148,7 @@
   .journey-drop {
     position: absolute; top: 10px; bottom: -34px; left: 0; width: 1px;
     background-color: color-mix(in srgb, var(--text) 40%, transparent);
-    transform: scaleY(0); transform-origin: top; transition: transform 0.3s ease;
+    transform: scaleY(0); transform-origin: top; transition: transform var(--dur-base) ease;
   }
   .journey-item > summary:hover .journey-drop { transform: scaleY(1); }
   @media (hover: none) {
@@ -151,7 +158,7 @@
   .journey-item::after {
     content: ""; position: absolute; top: 10px; bottom: -34px; left: 0; width: 1px;
     background-color: color-mix(in srgb, var(--text) 40%, transparent);
-    transform: scaleY(0); transform-origin: top; transition: transform 0.3s ease;
+    transform: scaleY(0); transform-origin: top; transition: transform var(--dur-base) ease;
   }
   .journey-item[open]::after { transform: scaleY(1); }
   .journey-item[open] > summary::after { transform: scaleX(1); }
@@ -165,18 +172,24 @@
     border-radius: 9999px;
     background-color: var(--marker-c, var(--border-strong));
   }
+  /* Dates are plain tabular text; current roles get a green "now" dot
+     (.journey-now, styled unlayered at the end of this file). */
   .journey-pill {
-    display: inline-flex; white-space: nowrap; border-radius: 9999px; padding: 4px 8px;
-    background-color: color-mix(in srgb, var(--text) 10%, transparent);
-    color: var(--text-muted); font-size: 12px; font-weight: 500; letter-spacing: -0.03em;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    display: inline-flex; white-space: nowrap; color: var(--text-faint);
+    font-size: 13px; font-variant-numeric: tabular-nums;
+    transition: color var(--dur-base) ease;
   }
-  .journey-item > summary:hover .journey-pill { background-color: var(--text); color: var(--bg); }
+  .journey-item > summary:hover .journey-pill { color: var(--text-muted); }
+  .journey-now { font-size: 13px; }
   .journey-body { padding-left: 24px; }
-  /* Passive secret tooltips (inside <summary>) reveal when the row has keyboard focus. */
-  summary:focus-visible .secret-passive [role="tooltip"] {
-    display: block; opacity: 1; --tw-translate-y: 0;
+  /* Phones: the date drops under the company line (see journey_row.astro),
+     so titles get the full width instead of truncating. */
+  @media (max-width: 639px) {
+    .journey-item > summary { flex-wrap: wrap; row-gap: 4px; }
+    .journey-body { padding-left: 42px; }
   }
+  /* Passive secret tooltips (inside <summary>) reveal when the row has keyboard focus. */
+  summary:focus-visible .secret-passive [role="tooltip"] { display: block; }
 
   /* Works cards (reference pattern: preview tile + centered caption + pill) */
   .work-card {
@@ -188,12 +201,12 @@
   }
   .work-card:hover {
     box-shadow: var(--card-shadow);
-    transition-duration: 0.15s;
+    transition-duration: var(--dur-fast);
   }
   .card-media {
     position: relative;
     border-color: color-mix(in srgb, var(--text) 10%, transparent);
-    transition: border-color 0.2s ease;
+    transition: border-color var(--dur-base) ease;
   }
   .work-card:hover .card-media { border-color: transparent; }
 
@@ -217,8 +230,9 @@
   }
   .card-chip {
     display: inline-flex; align-items: center; white-space: nowrap;
-    border: 1px solid var(--border); border-radius: 9999px; padding: 3px 11px;
-    font-size: 12px; font-weight: 500; letter-spacing: -0.01em; color: var(--text-faint);
+    border-radius: 6px; padding: 3px 8px;
+    background-color: color-mix(in srgb, var(--text) 6%, transparent);
+    font-size: 12px; font-weight: 500; letter-spacing: -0.01em; color: var(--text-muted);
   }
 
   /* Open state: full-width case-study panel, thumb capped beside a left-aligned caption */
@@ -248,13 +262,14 @@
     margin-top: 1rem; padding-top: 1rem;
     border-top: 1px solid var(--border);
     display: flex; flex-direction: column; gap: 1rem;
-    font-size: 14px;
+    font-size: 15px;
   }
+  .card-body video { max-height: 420px; background-color: #000; object-fit: contain; }
   .card-gallery {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem;
   }
   .card-gallery img {
-    width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+    width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
     border: 1px solid var(--border); border-radius: var(--radius);
   }
   .card-links {
@@ -322,10 +337,12 @@
   }
   @media (min-width: 640px) {
     .card-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* The lead case study (the only card open on load) gets a little air below. */
+    .work-strip > .work-card[data-lead="true"][open] { margin-bottom: 0.5rem; }
   }
 
   .card-pulse { display: none; }
-  html.js .card-thumb { opacity: 0; transition: opacity 0.2s ease; }
+  html.js .card-thumb { opacity: 0; transition: opacity var(--dur-base) ease; }
   html.js .card-media.is-loaded .card-thumb { opacity: 1; }
   html.js .card-pulse {
     display: block; position: absolute; inset: 0;
@@ -342,7 +359,7 @@
     border-color: transparent var(--bg) transparent transparent;
     filter: drop-shadow(-1px 1px 1px rgb(0 0 0 / 0.25));
     transform: scale(0); transform-origin: top right;
-    transition: transform 0.35s var(--ease-spring);
+    transition: transform var(--dur-slow) var(--ease-spring);
     pointer-events: none;
   }
   .work-card:hover .card-media::after { transform: scale(1); }
@@ -366,21 +383,14 @@
   /* After the reveal finishes, drop the stagger delay so hover/tilt transitions are immediate. */
   html.js [data-reveal].reveal-done { transition-delay: 0ms; }
   html.js .work-card[data-reveal].reveal-done {
-    transition: transform 0.2s ease-out, box-shadow 0.5s ease;
+    transition: transform var(--dur-base) ease-out, box-shadow 0.5s ease;
   }
   html.js .work-card[data-reveal].reveal-done:hover {
     box-shadow: var(--card-shadow);
-    transition-duration: 0.15s;
+    transition-duration: var(--dur-fast);
   }
 
-  /* Faint per-section divider */
-  .section-divider {
-    height: 1px; width: 100%; flex-shrink: 0;
-    background-color: var(--border);
-    margin-bottom: 2.5rem;
-  }
-
-  .nudge-arrow { transition: transform 0.2s ease; }
+  .nudge-arrow { transition: transform var(--dur-base) ease; }
   .group\/see-all:hover .nudge-arrow { transform: translateX(3px); }
 
   /* Invisible hit-area expansion for small inline links/pills (touch targets) */
@@ -405,16 +415,16 @@
     content: ""; position: absolute; left: var(--line-x); top: 10px;
     width: 1px; height: var(--rail-progress, 0px);
     background-color: var(--accent);
-    transition: height 0.35s var(--ease-out-expo),
-      left 0.2s ease;
+    transition: height var(--dur-slow) var(--ease-out-expo),
+      left var(--dur-base) ease;
   }
-  .rail-nav::before { transition: left 0.2s ease; }
+  .rail-nav::before { transition: left var(--dur-base) ease; }
   .rail-link {
     color: var(--text-muted);
     font-weight: 500;
     letter-spacing: -0.01em;
     border-radius: 6px;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
   }
   .rail-link:hover {
     color: var(--text);
@@ -426,9 +436,9 @@
     border-radius: 9999px;
     border: 1.5px solid var(--node-c, var(--border-strong));
     background-color: var(--node-bg, var(--bg));
-    transition: transform 0.25s var(--ease-spring),
-      background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease,
-      left 0.2s ease;
+    transition: transform var(--dur-base) var(--ease-spring),
+      background-color var(--dur-base) ease, border-color var(--dur-base) ease, box-shadow var(--dur-base) ease,
+      left var(--dur-base) ease;
   }
   .rail-link:hover::before {
     border-color: var(--node-c, var(--accent));
@@ -445,7 +455,7 @@
   .rail-grab {
     width: 40px; height: 4px; border-radius: 2px; flex-shrink: 0;
     background-color: var(--border-strong);
-    margin: 0 auto 12px;
+    margin: 0 auto 28px;
     touch-action: none;
     cursor: grab;
   }
@@ -468,17 +478,21 @@
     display: inline-flex; align-items: center; gap: 0.375rem;
     border: 1px solid transparent; border-radius: 9999px; padding: 0.4rem 0.95rem;
     font-size: 13px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25;
-    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    transition: transform var(--dur-fast) ease, background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
   }
   .btn-primary { background-color: var(--text); color: var(--bg); }
   .btn-primary:hover { background-color: color-mix(in srgb, var(--text) 86%, var(--bg)); }
   .btn-secondary { border-color: var(--border-strong); color: var(--text); background-color: transparent; }
   .btn-secondary:hover { background-color: var(--surface); border-color: var(--text-faint); }
   .btn-primary:active, .btn-secondary:active { transform: translateY(1px); }
-  /* Phones: the three hero actions can't share a row, so stack them full-width
-     instead of letting them wrap into ragged widths. */
+  /* Phones: one full-width primary action; the resumes drop to quiet text
+     links beneath it instead of two more full-width buttons. */
   @media (max-width: 639px) {
-    .hero-actions > a { justify-content: center; padding-block: 0.55rem; }
+    .hero-actions > .btn-primary { flex-basis: 100%; justify-content: center; padding-block: 0.65rem; }
+    .hero-actions > .btn-secondary {
+      border: 0; border-radius: 0; padding: 2px 0; background: none; color: var(--text-muted);
+      text-decoration: underline dotted; text-underline-offset: 4px;
+    }
   }
 
   /* Industry acronyms: faint dotted rule, distinct from the joke tooltips' full-colour one. */
@@ -489,12 +503,26 @@
   }
 
   .stat-number { font-variant-numeric: tabular-nums; }
+  /* Proof stats: 3 + 2 on a six-track grid (row one 3 × span-2, row two
+     2 × span-3) split by hairlines; phones 2 + 2 + 1. Tuned for five stats. */
+  .stats-grid > * { padding: 18px 0; border-bottom: 1px solid var(--border); }
+  @media (max-width: 639px) {
+    .stats-grid > :nth-child(odd) { padding-right: 14px; }
+    .stats-grid > :nth-child(even) { padding-left: 16px; border-left: 1px solid var(--border); }
+    .stats-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; padding-right: 0; }
+  }
+  @media (min-width: 640px) {
+    .stats-grid > * { grid-column: span 2; padding: 22px 24px; }
+    .stats-grid > :nth-child(n+4) { grid-column: span 3; }
+    .stats-grid > :is(:nth-child(1), :nth-child(4)) { padding-left: 0; }
+    .stats-grid > :is(:nth-child(2), :nth-child(3), :nth-child(5)) { border-left: 1px solid var(--border); }
+  }
   .skip-link {
     position: absolute; top: -100px; left: 1rem; z-index: 200;
     padding: 0.5rem 0.875rem; background-color: var(--text); color: var(--bg);
     border-radius: var(--radius); font-size: 0.75rem; font-weight: 700;
     text-transform: uppercase; letter-spacing: 0.12em; text-decoration: none;
-    transition: top 0.15s ease;
+    transition: top var(--dur-fast) ease;
   }
   .skip-link:focus { top: 1rem; }
   .book-label {
@@ -510,7 +538,7 @@
   .book-field {
     width: 100%; border-radius: var(--radius); border: 1px solid var(--border);
     background: var(--bg); color: var(--text); padding: 0.65rem 0.85rem;
-    font-size: 0.875rem; transition: border-color 0.2s ease;
+    font-size: 0.875rem; transition: border-color var(--dur-base) ease;
   }
   .book-field::placeholder { color: var(--text-faint); }
   .book-field:focus { outline: none; }
@@ -527,7 +555,7 @@
 
 details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
-.row-chevron { transition: transform 200ms ease, rotate 200ms ease; color: var(--text-faint); }
+.row-chevron { transition: transform var(--dur-base) var(--ease-out-expo), rotate var(--dur-base) var(--ease-out-expo); color: var(--text-faint); }
 details[open] > summary .row-chevron { transform: rotate(180deg); }
 
 @keyframes card-pulse {
@@ -537,13 +565,13 @@ details[open] > summary .row-chevron { transform: rotate(180deg); }
 
 @media (prefers-reduced-motion: reduce) {
   .row-chevron, .skip-link, .book-field { transition: none !important; }
-  .journey-item::after, .journey-item > summary::after, .journey-drop, .journey-pill, .stat-sub { transition: none !important; }
+  .journey-item::after, .journey-item > summary::after, .journey-drop, .journey-pill { transition: none !important; }
   html.js [data-reveal] {
     opacity: 1 !important; filter: none !important;
     transform: none !important; transition: none !important;
   }
   .rail-nav::before, .rail-nav::after, .rail-link, .rail-link::before,
-  .card-media, .stat-chevron, .btn-primary, .btn-secondary, body { transition: none !important; }
+  .card-media, .btn-primary, .btn-secondary { transition: none !important; }
   .nudge-arrow { transition: none !important; }
   .work-card, .work-card:hover { transform: none !important; transition: none !important; }
   .card-media::after { transition: none !important; }
@@ -552,20 +580,29 @@ details[open] > summary .row-chevron { transform: rotate(180deg); }
   html { scroll-behavior: auto; }
 }
 
-/* Touch screens have no hover: show stat context outright and drop the
-   chevron that promised an expand. Link-preview popovers just get in the way
-   of a tap (the email address is shown in Contact). Unlayered so it beats
-   the utilities. */
+/* Touch screens have no hover: link-preview popovers just get in the way of
+   a tap (the email address is shown in Contact). Unlayered so it beats the
+   utilities. */
 @media (hover: none) {
-  .stat-sub { grid-template-rows: 1fr; opacity: 1; }
-  .stat-chevron { display: none; }
   .sticker-tip { display: none !important; }
+}
+
+/* Current-role date: the SecretTooltip trigger inside .journey-now gets a
+   green "now" dot. Unlayered so it beats the trigger's own utilities. */
+.journey-now [aria-describedby] {
+  align-items: center; gap: 6px; color: var(--text);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.journey-now [aria-describedby]::before {
+  content: ""; width: 6px; height: 6px; flex-shrink: 0; border-radius: 9999px;
+  background-color: var(--now);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--now) 20%, transparent);
 }
 
 /* Rail panel positioning. Unlayered on purpose: the transform must outrank
    any Tailwind transform utility on #rail-panel. */
 #rail-panel {
-  transition: transform 0.28s var(--ease-out-expo);
+  transition: transform var(--dur-slow) var(--ease-out-expo);
   /* Bottom sheet (mobile): parked below the viewport until opened */
   transform: translateY(calc(100% + 2rem));
   --node-bg: var(--rail-bg);
@@ -577,6 +614,44 @@ details[open] > summary .row-chevron { transform: rotate(180deg); }
   }
 }
 #rail-panel.is-open { transform: translate(0, 0); }
+
+/* Mobile menu sheet (<1024px): the desktop timeline metaphor (rail line,
+   nodes, progress) gives way to large section rows; links become quiet
+   buttons (brand colour on the icon only: 3 socials over 2 resumes) and
+   theme/sound become labelled buttons. Unlayered so it beats the pills' and
+   toggles' utilities. */
+@media (max-width: 1023.98px) {
+  .rail-nav::before, .rail-nav::after, .rail-link::before { display: none; }
+  .rail-link {
+    padding: 14px 4px; border-radius: 0; font-size: 17px; font-weight: 500;
+    color: var(--text-muted); border-bottom: 1px solid var(--border);
+  }
+  .rail-link::after { content: "→"; margin-left: auto; font-size: 15px; color: var(--text-faint); }
+  .rail-link[aria-current="true"] { color: var(--text); font-weight: 600; }
+  .rail-link[aria-current="true"]::after {
+    content: "You're here"; font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-faint);
+  }
+  .rail-stickers > [data-tip-host] { grid-column: span 2; display: flex; }
+  .rail-stickers > .sticker-doc { grid-column: span 3; }
+  .rail-stickers a {
+    width: 100%; height: 44px; justify-content: center; gap: 7px;
+    border: 0; border-radius: 12px; color: var(--text); font-size: 13px; font-weight: 500;
+    background-color: color-mix(in srgb, var(--text) 6%, transparent);
+  }
+  .rail-stickers a:hover {
+    text-decoration: none; background-color: color-mix(in srgb, var(--text) 10%, transparent);
+  }
+  .rail-stickers a svg { width: 15px; height: 15px; color: var(--sticker-fg); }
+  .rail-stickers .sticker-tip { display: none !important; }
+  .rail-foot > button {
+    width: auto; height: 44px; justify-content: center; gap: 8px; border-radius: 12px;
+    border: 1px solid var(--border); font-size: 13px; font-weight: 500; color: var(--text-muted);
+  }
+  #theme-toggle::after { content: "Dark mode"; }
+  html.dark #theme-toggle::after { content: "Light mode"; }
+  #rail-close { background-color: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
+}
 @media (min-width: 1024px) {
   #rail-panel { transform: translate(0, 0); --node-bg: var(--bg); }
 }
@@ -588,4 +663,74 @@ details[open] > summary .row-chevron { transform: rotate(180deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   #rail-panel { transition: none; }
+}
+
+/* ───────────── Motion pass ─────────────
+   One vocabulary: things *appear* with a blur-rise (opacity + a few px of
+   rise + a 2px blur, ease-out-expo), the same move as the reveal, SecretSwap
+   and CopySwap. They leave instantly (tooltips) or by reversing (expand).
+   Spring easing is kept for the playful bits only (tilt, peel, badge). */
+@keyframes blur-rise {
+  from { opacity: 0; transform: translateY(var(--rise, 6px)); filter: blur(2px); }
+}
+
+/* Tooltips + the activity popover: blur-rise in on show, gone on leave. */
+[data-tip-host] > :is([role="tooltip"], [data-tip]) {
+  transition: opacity var(--dur-base) var(--ease-out-expo),
+    transform var(--dur-base) var(--ease-out-expo),
+    filter var(--dur-base) var(--ease-out-expo);
+}
+@starting-style {
+  [data-tip-host] > [role="tooltip"] { opacity: 0; transform: translateY(4px); filter: blur(2px); }
+  [data-tip-host] > [data-tip] { opacity: 0; transform: translateY(-4px); filter: blur(2px); }
+}
+
+/* Expand/collapse: case studies and experience rows open by height (where
+   the browser can animate to `auto`) and fade their content in. */
+@supports selector(::details-content) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0; opacity: 0;
+    overflow: clip; overflow-clip-margin: 8px;
+    transition: block-size var(--dur-slow) var(--ease-out-expo),
+      opacity var(--dur-base) ease,
+      content-visibility var(--dur-slow) allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; opacity: 1; }
+}
+
+/* Mobile menu sheet: rows, links and footer stagger in behind the sheet;
+   presses scale down a touch (no hover on phones, so feedback is on tap). */
+@media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+  #rail-panel.is-open :is(.rail-link, .rail-stickers > *, .rail-foot > *) {
+    --rise: 8px;
+    animation: blur-rise var(--dur-slow) var(--ease-out-expo) backwards;
+    animation-delay: calc(80ms + var(--d, 0) * 35ms);
+  }
+  #rail-panel .rail-link:nth-child(2) { --d: 1; }
+  #rail-panel .rail-link:nth-child(3) { --d: 2; }
+  #rail-panel .rail-link:nth-child(4) { --d: 3; }
+  #rail-panel .rail-link:nth-child(n + 5) { --d: 4; }
+  #rail-panel .rail-stickers > * { --d: 5; }
+  #rail-panel .rail-foot > * { --d: 6; }
+
+  .rail-link:active { background-color: color-mix(in srgb, var(--text) 6%, transparent); }
+  .rail-foot > button, #rail-close, #rail-open {
+    transition: transform var(--dur-fast) ease, color var(--dur-fast) ease,
+      background-color var(--dur-fast) ease;
+  }
+  .rail-foot > button:active, #rail-close:active, #rail-open:active { transform: scale(0.96); }
+}
+
+/* Theme switch: one crossfade of the whole page (View Transitions) instead
+   of every element easing its colours on its own. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out-expo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tip-host] > :is([role="tooltip"], [data-tip]),
+  details::details-content { transition: none !important; }
 }
