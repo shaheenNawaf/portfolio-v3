@@ -1,90 +1,49 @@
 ---
 import BaseLayout from "../layouts/layout.astro";
 import HeroHome from "../components/hero_home.astro";
-import FitLanes from "../components/fit_lanes.astro";
-import SectionHead from "../components/section_head.astro";
-import SecretTooltip from "../components/secret_tooltip.astro";
 import CategorySwitcher from "../components/category_switcher.astro";
-import WorkCard from "../components/work_card.astro";
+import WorkStrip from "../components/work_strip.astro";
 import JourneyRow from "../components/journey_row.astro";
-import SkillsGrid from "../components/skills_grid.astro";
-import BookCall from "../components/book_call.astro";
 import SiteFooter from "../components/site_footer.astro";
-import CopySwap from "../components/copy_swap.astro";
-import { name, showcaseProjectIds, secrets, hub, contact } from "../data/resume";
+import GamatekCard from "../components/gamatek_card.astro";
+import { name, contact, lanes, socials } from "../data/resume";
 import { getExperiences, getProjects } from "../data/content";
 
-const projects = await getProjects();
+const projects = (await getProjects()).filter((p) => !p.draft);
 const experiences = await getExperiences();
-
-const visible = projects.filter((p) => !p.draft);
-const showcase = showcaseProjectIds
-  .map((id) => visible.find((p) => p.id === id))
-  .filter((p) => p !== undefined);
-const archive = visible.filter((p) => !showcaseProjectIds.includes(p.id));
-
-// Only offer filters that have something to show.
-const workCategories = [
-  { id: "all", label: "All" },
-  { id: "software", label: "Software" },
-  { id: "marketing", label: "Growth" },
-  { id: "systems", label: "Systems" },
-].filter((c) => c.id === "all" || visible.some((p) => p.category === c.id));
 ---
 
 <BaseLayout
   title={`${name} | Full-Stack Developer & Growth Marketer`}
   description="Full-stack developer (Flutter, Next.js) and growth marketer (4:1 ROAS, $355K campaign volume) in Davao, Philippines. 2 live SaaS products. Open to remote roles in SEA."
 >
-  <main id="main" class="wrap flex flex-col gap-16 sm:gap-22 pt-10 md:pt-16 pb-4">
+  <main id="main" data-lane="software" class="wrap flex flex-col gap-20 sm:gap-22 pt-10 md:pt-16 pb-4">
     <HeroHome />
 
     <div data-reveal>
-      <FitLanes />
-    </div>
-
-    <div data-reveal>
       <section id="work">
-        <SectionHead
-          title="Selected work"
-          subtitle="Products, campaigns, and systems with measurable outcomes."
-        />
-        <div class="mt-6"><CategorySwitcher categories={workCategories} /></div>
-        <div class="mt-6 work-strip" data-project-grid>
-          {
-            showcase.map((p, i) => (
-              <WorkCard {...p} index={i} featured={true} open={i === 0} />
-            ))
-          }
-          {
-            archive.map((p, i) => (
-              <WorkCard {...p} index={i + showcase.length} />
-            ))
-          }
+        <div class="sechead">
+          <h2>Selected work</h2>
+          <div class="seg" role="group" aria-label="Show work for">
+            {
+              lanes.map((l, i) => (
+                <button type="button" data-lane-pick={l.id} aria-pressed={i === 0 ? "true" : "false"}>
+                  {l.short}
+                </button>
+              ))
+            }
+          </div>
         </div>
-        <p class="strip-hint mt-2 justify-end text-[12px] faint" aria-hidden="true">
-          Swipe for more →
-        </p>
-        <script is:inline>
-          // The lead case study renders open (desktop); collapse it on phones
-          // before first paint so the strip doesn't jump on load.
-          if (!window.matchMedia("(min-width: 640px)").matches) {
-            document
-              .querySelectorAll(".work-strip > .work-card[data-lead='true']")
-              .forEach(function (c) { c.removeAttribute("open"); });
-          }
-        </script>
+        <WorkStrip projects={projects} />
       </section>
     </div>
 
     <div data-reveal>
       <section id="experience">
-        <SectionHead
-          title="Experience"
-          subtitle="Professional progression across engineering and growth."
-        />
-        <div class="mt-6">
+        <div class="sechead">
+          <h2>Experience</h2>
           <CategorySwitcher
+            seg
             targetSelector="[data-experience-list]"
             itemSelector="[data-experience-row]"
             storageKey="experience-category"
@@ -95,7 +54,7 @@ const workCategories = [
             ]}
           />
         </div>
-        <div class="mt-6 timeline" data-experience-list>
+        <div class="mt-4 timeline" data-experience-list>
           {
             experiences.map((exp) => (
               <div data-experience-row data-category={exp.category}>
@@ -108,50 +67,155 @@ const workCategories = [
     </div>
 
     <div data-reveal>
-      <SkillsGrid />
-    </div>
-
-    <div data-reveal>
       <section id="contact">
-        <p class="text-[13px] font-medium muted">
-          <SecretTooltip
-            trigger={secrets.status.trigger}
-            reveal={secrets.status.reveal}
-          />
+        <p class="hbio" style="line-height: 1.42">
+          Hiring for <span data-lane-only="software">{lanes[0].hire}</span><span data-lane-only="marketing">{lanes[1].hire}</span>?
+          <span class="muted">I reply within two days.</span><br />
+          <a class="chip" href={`mailto:${contact.email}`}><img src="/icons/mail.svg" alt="" /><span>{contact.email}</span></a>
         </p>
-        <div class="mt-2">
-          <BookCall defaultInterest="hybrid" title="Let's talk">
-            <p slot="direct" class="mt-1.5 text-[14px] muted leading-relaxed">
-              {hub.appointmentUrl ? "Send a short note or book a time" : "Send a short note"}, or
-              email <CopySwap value={contact.email} hint="yep, click it to copy my email" />.
-              Replies within 24–48 hours.
-            </p>
-          </BookCall>
-        </div>
+        <p class="hbio hbio-sm mt-4 muted">
+          Or find me on <a class="chip" href={socials[0].href} target="_blank" rel="noopener noreferrer"><img src="/icons/github.svg" alt="" /><span>GitHub</span></a>
+          and <a class="chip" href={socials[1].href} target="_blank" rel="noopener noreferrer"><img src="/icons/linkedin.svg" alt="" /><span>LinkedIn</span></a>.
+        </p>
       </section>
     </div>
   </main>
 
   <SiteFooter />
+  <GamatekCard />
 </BaseLayout>
 
 <script>
-  // Initial open/closed state is set by the inline script under the work strip.
-  // Here we only follow breakpoint changes, and never override a card the
-  // visitor has opened or closed themselves.
-  const lead = document.querySelectorAll<HTMLElement>(
-    ".work-strip > .work-card[data-lead='true']",
-  );
-  lead.forEach((c) =>
-    c.querySelector("summary")?.addEventListener("click", () => {
-      c.dataset.userToggled = "true";
+  // One lane at a time across the page: the hero sentence, the open-to line,
+  // the résumé link, the work strip and the contact line all follow it.
+  const main = document.getElementById("main");
+  const pickers = document.querySelectorAll<HTMLButtonElement>("[data-lane-pick]");
+  const strip = document.querySelector<HTMLElement>("[data-work-strip]");
+
+  pickers.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const lane = btn.dataset.lanePick;
+      if (!main || !lane || main.dataset.lane === lane) return;
+      main.dataset.lane = lane;
+      pickers.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lanePick === lane)));
+      strip?.scrollTo({ left: 0 });
+      fill();
     }),
   );
 
-  window.matchMedia("(min-width: 640px)").addEventListener("change", (mq) => {
-    lead.forEach((c) => {
-      if (c.dataset.userToggled === "true") return;
-      c.toggleAttribute("open", mq.matches);
-    });
+  // The strip runs edge to edge; its first card starts lined up with the
+  // text column (--lead), then the whole lane drifts.
+  const fit = () => {
+    if (!strip) return;
+    const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    const left = strip.parentElement!.getBoundingClientRect().left;
+    strip.style.marginLeft = `${-left / z}px`;
+    strip.style.setProperty("--lead", `${left / z}px`);
+    strip.style.width = `${document.documentElement.clientWidth / z}px`;
+  };
+  fit();
+  addEventListener("resize", fit);
+
+  // Drift (after peteabu.com): the lane slides left on its own, eases to a
+  // near stop under the cursor, and hands over to the visitor's own scroll
+  // or swipe. Two identical sets make the loop seamless.
+  const track = strip?.querySelector<HTMLElement>(".strip-track");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  function sets() { return track!.querySelectorAll<HTMLElement>(".strip-set"); }
+  // Keep enough copies that the lane never runs out: whatever the lane's
+  // length or the screen's width, there is always a full screen of cards
+  // after the loop point.
+  function fill() {
+    if (!strip || !track) return;
+    let list = sets();
+    const loop = list[1].offsetLeft - list[0].offsetLeft;
+    if (loop <= 0) return;
+    while ((list.length - 1) * loop < strip.clientWidth + loop) {
+      const copy = list[1].cloneNode(true) as HTMLElement;
+      track.append(copy);
+      list = sets();
+    }
+  }
+  if (strip && track && sets().length >= 2) {
+    fill();
+    addEventListener("resize", fill);
+    const SPEED = 24; // px per second
+    let pos = strip.scrollLeft, last = pos, speed = 0, prev = 0, hover = false, holdUntil = 0, on = false;
+    const loop = () => { const l = sets(); return l[1].offsetLeft - l[0].offsetLeft; };
+    const tick = (t: number) => {
+      if (!on) return;
+      const dt = prev ? Math.min((t - prev) / 1000, 0.05) : 0;
+      prev = t;
+      const target = hover || t < holdUntil || still.matches ? 0 : SPEED;
+      speed += (target - speed) * Math.min(1, dt * 3);
+      if (Math.abs(strip.scrollLeft - last) > 1) pos = strip.scrollLeft; // visitor scrolled
+      pos += speed * dt;
+      const w = loop();
+      if (w > 0) {
+        if (pos >= w) pos -= w;
+        else if (pos < 0) pos += w;
+      }
+      strip.scrollLeft = pos;
+      last = strip.scrollLeft;
+      requestAnimationFrame(tick);
+    };
+    const run = (next: boolean) => {
+      if (next === on) return;
+      on = next;
+      prev = 0;
+      if (on) requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(([e]) => run(e.isIntersecting && !document.hidden)).observe(strip);
+    document.addEventListener("visibilitychange", () => run(!document.hidden && strip.getBoundingClientRect().bottom > 0));
+    strip.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hover = true; });
+    strip.addEventListener("pointerleave", () => { hover = false; });
+    const hold = () => { holdUntil = performance.now() + 1800; };
+    strip.addEventListener("touchstart", hold, { passive: true });
+    strip.addEventListener("wheel", hold, { passive: true });
+    strip.addEventListener("focusin", () => { hover = true; });
+    strip.addEventListener("focusout", () => { hover = false; });
+  }
+
+  // Liquid segmented controls: a single thumb slides to the picked option,
+  // stretching over both on the way so it reads as one blob moving.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll<HTMLElement>(".seg").forEach((seg) => {
+    const thumb = document.createElement("span");
+    thumb.className = "seg-thumb";
+    thumb.setAttribute("aria-hidden", "true");
+    seg.prepend(thumb);
+    seg.classList.add("has-thumb");
+    const buttons = Array.from(seg.querySelectorAll<HTMLButtonElement>("button"));
+    const active = () =>
+      buttons.find((b) => b.getAttribute("aria-pressed") === "true" || b.getAttribute("aria-selected") === "true");
+    const box = (b: HTMLElement) => ({ left: b.offsetLeft, width: b.offsetWidth });
+    let at = active();
+    const place = () => {
+      if (!at) return;
+      const { left, width } = box(at);
+      thumb.style.transform = `translateX(${left}px)`;
+      thumb.style.width = `${width}px`;
+    };
+    place();
+    new MutationObserver(() => {
+      const next = active();
+      if (!next || next === at) return;
+      const from = at ? box(at) : box(next);
+      const to = box(next);
+      at = next;
+      place();
+      if (calm.matches) return;
+      const l = Math.min(from.left, to.left);
+      const span = Math.max(from.left + from.width, to.left + to.width) - l;
+      thumb.animate(
+        [
+          { transform: `translateX(${from.left}px)`, width: `${from.width}px` },
+          { transform: `translateX(${l}px)`, width: `${span}px`, offset: 0.45 },
+          { transform: `translateX(${to.left}px)`, width: `${to.width}px` },
+        ],
+        { duration: 420, easing: "cubic-bezier(0.34, 1.3, 0.64, 1)" },
+      );
+    }).observe(seg, { subtree: true, attributes: true, attributeFilter: ["aria-pressed", "aria-selected"] });
+    addEventListener("resize", place);
   });
 </script>

@@ -9,6 +9,8 @@ interface Props {
   itemSelector?: string;
   storageKey?: string;
   categories?: CategoryDef[];
+  /** Pill-style segmented control instead of underlined text tabs. */
+  seg?: boolean;
 }
 
 const {
@@ -21,13 +23,14 @@ const {
     { id: "marketing", label: "Growth" },
     { id: "systems", label: "Systems" },
   ],
+  seg = false,
 } = Astro.props;
 
 const defaultId = categories[0]?.id ?? "all";
 ---
 
 <div
-  class="category-switcher flex flex-wrap gap-x-5 gap-y-2"
+  class:list={["category-switcher", seg ? "seg" : "flex flex-wrap gap-x-5 gap-y-2"]}
   role="tablist"
   aria-label="Filter items"
   data-target={targetSelector}
@@ -38,7 +41,7 @@ const defaultId = categories[0]?.id ?? "all";
   {
     categories.map((cat, i) => (
       <button
-        class="category-btn hit-expand py-1 text-[13px] font-medium"
+        class:list={["category-btn", !seg && "hit-expand py-1 text-[13px] font-medium"]}
         role="tab"
         aria-selected={i === 0 ? "true" : "false"}
         data-category={cat.id}
@@ -52,7 +55,7 @@ const defaultId = categories[0]?.id ?? "all";
 
 <style>
   /* Text tabs: the selected filter gets an underline, not a filled pill. */
-  .category-btn {
+  .category-switcher:not(.seg) .category-btn {
     background: transparent;
     cursor: pointer;
     white-space: nowrap;
@@ -60,10 +63,10 @@ const defaultId = categories[0]?.id ?? "all";
     box-shadow: inset 0 -1.5px 0 transparent;
     transition: color 0.15s ease, box-shadow 0.15s ease;
   }
-  .category-btn:hover {
+  .category-switcher:not(.seg) .category-btn:hover {
     color: var(--text);
   }
-  .category-btn[aria-selected="true"] {
+  .category-switcher:not(.seg) .category-btn[aria-selected="true"] {
     color: var(--text);
     box-shadow: inset 0 -1.5px 0 var(--text);
   }

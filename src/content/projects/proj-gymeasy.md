@@ -13,7 +13,7 @@ tags:
 media:
   type: "image"
   url: "/gymeasy/attend1.png"
-liveUrl: "https://staging.gymeasy.app"
+liveUrl: "https://gymeasy.gamatek.dev"
 repoUrl: ""
 problem: "Gyms drown in front-desk admin: paper attendance, manual POS, fragmented scheduling, and disconnected coach-client pipelines."
 solution: "Built an end-to-end SaaS with QR-based attendance, digitalized POS, coach-client pipelines, and scheduling, deployed on a Spring Boot + Next.js stack with PostgreSQL and AWS."

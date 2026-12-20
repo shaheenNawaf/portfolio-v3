@@ -71,13 +71,46 @@ export const resumes = {
     "https://docs.google.com/document/d/1yOaGJtXkOTe59ygH9QrlcFg2VB70k6qNKo0e-Hc_Aeg/export?format=pdf",
 };
 
-/** Flagship projects rendered as always-open case studies at the top of the work grid, in display order. */
-export const showcaseProjectIds: readonly string[] = [
-  "proj-cardforge",
-  "campaign-rivalry-tribe-main",
-  "proj-gymeasy",
-  "campaign-kuyanic-ti",
-];
+/** The two lanes the hero switch and the work strip filter by. */
+export const lanes = [
+  { id: "software", verb: "build software", short: "Software", hire: "engineering", openTo: "Open to part-time and freelance dev work", resume: resumes.software, resumeLabel: "Software résumé" },
+  { id: "marketing", verb: "grow products", short: "Growth", hire: "growth", openTo: "Open to part-time and freelance growth work", resume: resumes.marketing, resumeLabel: "Growth résumé" },
+] as const;
+
+/**
+ * Work-strip captions, keyed by project id. The CMS title/results are long
+ * (made for case studies); the strip wants a name, a few words and one
+ * number. `shape` sets the frame: wide = desktop shot, phone = phone shot.
+ * Projects missing here fall back to their CMS fields.
+ */
+export const workStrip: Record<
+  string,
+  { name: string; what: string; metric: string; year: string; cover?: string; shape?: "wide" | "phone"; icon?: string }
+> = {
+  "proj-typed": { name: "Typed", what: "Notes, tasks and money", metric: "In testing", year: "2026", shape: "phone", icon: "/icons/typed.svg" },
+  "proj-cardforge": { name: "CardForge", what: "Valorant account marketplace", metric: "167 live listings", year: "2026", cover: "/cardforge/storefront.jpg", shape: "wide", icon: "/icons/cardforge.svg" },
+  "proj-gymeasy": { name: "GymEasy", what: "SaaS gym management", metric: "67% less front-desk staff", year: "2025", cover: "/gymeasy/member.jpg", shape: "wide", icon: "/icons/gymeasy.svg" },
+  "proj-agripinoy": { name: "Agri-Pinoy", what: "RAG chatbot for farmers", metric: "Lead front-end", year: "2026" },
+  "proj-staysafe": { name: "StaySafe", what: "Airbnb clone in Flutter", metric: "Full stack", year: "2024" },
+  "proj-JCSD": { name: "JCSD", what: "Inventory & HR system", metric: "Full stack", year: "2025" },
+  "campaign-rivalry-tribe-main": { name: "Rivalry Tribe", what: "Gated D2C community", metric: "12–16K peak DAU", year: "2021–24", icon: "/logos/rivalry.png" },
+  "campaign-kuyanic-ti": { name: "Rivalry × KuyaNic", what: "TI11 watch party", metric: "1,000+ verified users in 5 days", year: "2022", icon: "/logos/rivalry.png" },
+  "campaign-rivalry-evergreen": { name: "Tribe Evergreen", what: "KYC & education content", metric: "60% reg-to-KYC conversion", year: "2023–24", icon: "/logos/rivalry.png" },
+  "campaign-slamdunk-slips": { name: "Slamdunk Slips", what: "NBA seasonal campaign", metric: "+$7.5K daily profit", year: "2023–24", icon: "/logos/rivalry.png" },
+  "campaign-sgc-launch": { name: "Same Game Combos", what: "Feature go-to-market", metric: "+20% MoM volume", year: "Launch", icon: "/logos/rivalry.png" },
+  "campaign-rampage-report": { name: "Rampage Report", what: "Weekly Dota 2 show", metric: "+15% market activity", year: "Weekly", icon: "/logos/rivalry.png" },
+  "campaign-valentines-parlay": { name: "The Parlay That Got Away", what: "Valentine’s activation", metric: "+$1K daily NGR", year: "2024", icon: "/logos/rivalry.png" },
+};
+
+/** Full-bleed brand tiles for the experience rows (public/logos/tiles, 128px). */
+export const companyLogos: Record<string, string> = {
+  "Content Lab": "/logos/tiles/content-lab.png",
+  "Yohoho": "/logos/tiles/yohoho.png",
+  "Rivalry.com": "/logos/tiles/rivalry.png",
+  "gamatek": "/logos/tiles/gamatek.png",
+  "JairoSoft": "/logos/tiles/jairosoft.png",
+  "Ateneo de Davao University": "/logos/tiles/addu.png",
+};
 
 /** Proof metrics shown in the hero proof band. `num`/`prefix`/`suffix` drive the count-up; `value` is the no-JS fallback. */
 export const hubStats = [

@@ -36,27 +36,29 @@ const paint = (btn: HTMLElement) => {
 };
 
 ready(() => {
-  const btn = document.getElementById("sound-toggle");
-  if (!btn) return;
+  const btns = Array.from(document.querySelectorAll<HTMLElement>("[data-sound-toggle]"));
+  if (btns.length === 0) return;
   try {
     enabled =
       localStorage.getItem("consent") === "all" &&
       localStorage.getItem("sound") === "on";
   } catch {}
-  paint(btn);
-  btn.addEventListener("click", () => {
-    enabled = !enabled;
-    try {
-      if (localStorage.getItem("consent") === "all")
-        localStorage.setItem("sound", enabled ? "on" : "off");
-    } catch {}
-    paint(btn);
-    crisp();
-  });
+  btns.forEach(paint);
+  btns.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      enabled = !enabled;
+      try {
+        if (localStorage.getItem("consent") === "all")
+          localStorage.setItem("sound", enabled ? "on" : "off");
+      } catch {}
+      btns.forEach(paint);
+      crisp();
+    }),
+  );
   document.addEventListener("pointerdown", (e) => {
     const hit = (e.target as Element | null)?.closest?.(
       'a, button, summary, input, select, textarea, label, [role="button"], [role="menuitem"], [role="tab"], [data-ui-sound="crisp"]',
     );
-    if (hit && !hit.closest("#sound-toggle") && hit.getAttribute("data-ui-sound") !== "none") crisp();
+    if (hit && !hit.closest("[data-sound-toggle]") && hit.getAttribute("data-ui-sound") !== "none") crisp();
   });
 });

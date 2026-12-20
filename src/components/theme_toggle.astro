@@ -4,7 +4,7 @@ import Icon from "./icon.astro";
 
 <button
   type="button"
-  id="theme-toggle"
+  data-theme-toggle
   data-ui-sound="crisp"
   aria-label="Toggle light and dark mode"
   title="Toggle light and dark mode"
@@ -37,10 +37,12 @@ import Icon from "./icon.astro";
       } catch {}
     };
     // Crossfade the whole page in one pass where View Transitions exist.
-    document.getElementById("theme-toggle")?.addEventListener("click", () => {
-      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (document.startViewTransition && !calm) document.startViewTransition(apply);
-      else apply();
-    });
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (document.startViewTransition && !calm) document.startViewTransition(apply);
+        else apply();
+      }),
+    );
   });
 </script>

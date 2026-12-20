@@ -1,0 +1,90 @@
+---
+import type { Project } from "../data/resume";
+import { workStrip } from "../data/resume";
+import { cdn, cdnSrcset } from "../lib/img";
+
+interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+
+const items = projects
+  .filter((p) => p.category === "software" || p.category === "marketing")
+  .map((p) => {
+    const c = workStrip[p.id];
+    const [head, ...rest] = p.title.split(/:\s|\s[-–]\s/);
+    const cover =
+      c?.cover ??
+      (p.media?.type === "image" ? p.media.url : p.media?.thumbnail) ??
+      p.gallery?.[0];
+    return {
+      id: p.id,
+      lane: p.category,
+      name: c?.name ?? head,
+      what: c?.what ?? rest.join(" "),
+      metric: c?.metric ?? p.results ?? "",
+      year: c?.year ?? p.date,
+      cover,
+      shape: c?.shape,
+      icon: c?.icon,
+      href: p.liveUrl || p.repoUrl || undefined,
+    };
+  });
+---
+
+<div class="strip" data-work-strip>
+  <div class="strip-track">
+    {
+      [false, true].map((clone) => (
+        <div class="strip-set" aria-hidden={clone ? "true" : undefined} inert={clone}>
+          {items.map((w) => {
+            const Frame = w.href ? "a" : "div";
+            return (
+              <figure class="plate" data-lane-only={w.lane} data-shape={w.shape ?? "card"}>
+                <Frame
+                  class="plate-frame"
+                  {...(w.href
+                    ? { href: w.href, target: "_blank", rel: "noopener noreferrer", "aria-label": `${w.name}, ${w.what}` }
+                    : {})}
+                >
+                  {w.cover ? (
+                    <img
+                      src={cdn(w.cover, 960)}
+                      srcset={cdnSrcset(w.cover, [480, 960])}
+                      sizes="460px"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      draggable="false"
+                    />
+                  ) : (
+                    <span class="plate-initials">{w.name.slice(0, 2)}</span>
+                  )}
+                </Frame>
+                <span class="plate-tag" aria-hidden="true">
+                  {w.icon && <img src={w.icon} alt="" />}
+                  <b>{w.name}</b>
+                  <span>{w.what}</span>
+                </span>
+                <figcaption>
+                  <span class="plate-line">
+                    <span class="plate-name">{w.name}</span>
+                    <span class="plate-what">{w.what}</span>
+                  </span>
+                  <span class="plate-line plate-meta">
+                    <span class="plate-metric">
+                      <span aria-hidden="true" class="plate-dot"></span>
+                      {w.metric}
+                    </span>
+                    <span class="plate-year">{w.year}</span>
+                  </span>
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      ))
+    }
+  </div>
+</div>

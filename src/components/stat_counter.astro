@@ -8,22 +8,21 @@ interface Props {
 const { stat } = Astro.props;
 ---
 
-<div class="flex flex-col gap-1.5">
+<div class="flex flex-col gap-1" title={stat.sub}>
   <span
-    class="stat-number text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] leading-[1.15] fg"
+    class="stat-number text-[22px] sm:text-[24px] font-medium tracking-[-0.02em] leading-[1.15] fg"
     data-count-to={stat.num}
     data-count-prefix={stat.prefix}
     data-count-suffix={stat.suffix}
   >
     {stat.value}
   </span>
-  <span class="flex items-start gap-1.5 text-[12px] muted leading-snug">
+  <span class="flex items-start gap-1.5 text-[12.5px] muted leading-snug">
     <span
-      class="mt-[5px] w-1.5 h-1.5 rounded-full shrink-0"
+      class="mt-[6px] w-[5px] h-[5px] rounded-full shrink-0"
       style={`background-color: var(--${stat.lane})`}
       aria-hidden="true"
     ></span>
     {stat.label}
   </span>
-  <p class="pt-1 text-[12px] faint leading-[1.5]">{stat.sub}</p>
 </div>

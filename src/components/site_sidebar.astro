@@ -8,7 +8,6 @@ import SoundToggle from "./sound_toggle.astro";
 const navItems = [
   { href: "/#work", label: "Work" },
   { href: "/#experience", label: "Experience" },
-  { href: "/#skills", label: "Skills" },
   { href: "/#contact", label: "Contact" },
 ];
 ---
@@ -42,7 +41,7 @@ const navItems = [
     id="rail-close"
     type="button"
     aria-label="Close navigation"
-    class="absolute top-2 right-2 inline-flex w-8 h-8 items-center justify-center rounded-full muted transition-colors hover:text-[color:var(--text)] lg:hidden"
+    class="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:right-2 focus-visible:inline-flex focus-visible:w-8 focus-visible:h-8 focus-visible:items-center focus-visible:justify-center focus-visible:rounded-full lg:hidden"
   >
     <Icon name="close" class="w-4 h-4" />
   </button>

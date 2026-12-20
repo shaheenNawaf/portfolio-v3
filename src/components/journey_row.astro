@@ -1,9 +1,7 @@
 ---
 import type { Category } from "../data/resume";
-import { secrets } from "../data/resume";
-import SecretTooltip from "./secret_tooltip.astro";
+import { companyLogos } from "../data/resume";
 import Terms from "./terms.astro";
-import Icon from "./icon.astro";
 import { cdn } from "../lib/img";
 
 interface Props {
@@ -42,31 +40,21 @@ const accentVar =
     : category === "software"
       ? "var(--sw)"
       : "var(--text)";
+const logo = companyLogos[company];
 ---
 
 <details class="journey-item" data-category={category} open={open}>
   <summary>
-    <span class="journey-drop" aria-hidden="true"></span>
-
-    <div class="flex min-w-0 flex-1 items-start gap-2 max-sm:basis-full max-sm:pr-6">
-      <span class="journey-marker" aria-hidden="true" style={`--marker-c: ${accentVar}`}></span>
-      <div class="min-w-0">
-        <h3 class="text-h3 font-medium fg sm:line-clamp-2">{title}</h3>
-        <p class="text-[13px] muted sm:line-clamp-2">{company} · {location}</p>
-      </div>
+    <span class="journey-logo" aria-hidden="true">
+      {logo ? <img src={logo} alt="" loading="lazy" /> : <span>{company.charAt(0)}</span>}
+    </span>
+    <div class="min-w-0 flex-1">
+      <h3 class="journey-title">{title}</h3>
+      <p class="text-[13px] muted">{company} · {location}</p>
     </div>
-
-    {/* Phones: the date drops under the company line (order-2) and the
-        chevron pins to the row's top-right, so the title gets the full width. */}
-    <span class="flex shrink-0 items-center gap-2 self-start max-sm:order-2 max-sm:pl-[18px]">
-      {date.includes("Present") ? (
-        <span class="journey-now">
-          <SecretTooltip trigger={date} reveal={secrets.present.reveal} passive />
-        </span>
-      ) : (
-        <span class="journey-pill">{date}</span>
-      )}
-      <Icon name="chevron-down" class="row-chevron w-3.5 h-3.5 shrink-0 max-sm:absolute max-sm:right-0 max-sm:top-[5px]" />
+    <span class="journey-date">
+      <span aria-hidden="true" class="journey-dot" style={`background-color: ${accentVar}`}></span>
+      {date.replace(/\bPresent\b/, "Now")}
     </span>
   </summary>
 

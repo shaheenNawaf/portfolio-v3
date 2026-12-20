@@ -30,9 +30,10 @@
 
 @layer base {
   :root {
-    --bg: #fbfbfc;
-    --surface: #f2f2f5;
-    --border: #e3e3e8;
+    --bg: #f7f6f4;
+    --surface: #edece9;
+    --surface-strong: #e4e3df;
+    --border: #e6e4e0;
     --border-strong: #cfcfd6;
     --text: #1b1b1f;
     --text-muted: #5c5c66;
@@ -67,6 +68,7 @@
   html.dark {
     --bg: #272629;
     --surface: #333238;
+    --surface-strong: #3c3b41;
     --border: #454449;
     --border-strong: #5a5961;
     --text: #e9e9ec;
@@ -106,7 +108,7 @@
 }
 
 @layer components {
-  .wrap { max-width: 672px; margin-inline: auto; padding-inline: 1.25rem; }
+  .wrap { max-width: 920px; margin-inline: auto; padding-inline: 1.25rem; }
   .fg { color: var(--text); }
   .muted { color: var(--text-muted); }
   .faint { color: var(--text-faint); }
@@ -119,77 +121,38 @@
     color: var(--text-faint);
   }
 
-  /* Journey timeline (reference pattern: rail + hover-drawn connectors) */
-  .timeline {
-    position: relative; margin-left: 12px;
-    display: flex; flex-direction: column; gap: 24px;
-  }
-  .timeline::before {
-    content: ""; position: absolute; left: 0; top: 10px; bottom: 36px;
-    width: 1px; background-color: var(--border);
-  }
-  .journey-item { position: relative; }
+  /* Experience rows: logo tile, title + company, lane dot + date. The row
+     is a <details>; clicking it opens the role write-up underneath. */
+  .timeline { display: flex; flex-direction: column; margin-inline: -12px; }
   .journey-item > summary {
-    position: relative; display: flex; align-items: flex-start;
-    justify-content: space-between; gap: 12px; padding-left: 24px;
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 12px; border-radius: 12px;
+    transition: background-color var(--dur-base) ease;
   }
-  .journey-item > summary::before {
-    content: ""; position: absolute; top: 10px; left: 0; width: 24px; height: 1px;
-    background-color: var(--border);
+  .journey-item > summary:hover, .journey-item[open] > summary { background-color: var(--surface); }
+  .journey-logo {
+    width: 32px; height: 32px; flex-shrink: 0; overflow: hidden;
+    display: grid; place-items: center; border-radius: 8px;
+    background: var(--surface); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+    font-size: 13px; font-weight: 600; color: var(--text-muted);
   }
-  .journey-item > summary::after {
-    content: ""; position: absolute; top: 10px; left: 0; width: 24px; height: 1px;
-    background-color: color-mix(in srgb, var(--text) 40%, transparent);
-    transform: scaleX(0); transform-origin: left; transition: transform var(--dur-base) ease;
+  .journey-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .journey-title {
+    font-size: var(--text-h3); font-weight: 500; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-wrap: nowrap;
   }
-  .journey-item > summary:hover::after { transform: scaleX(1); }
-  /* Drop lines run to the NEXT row's connector: row gap (24px) + connector
-     offset (10px). */
-  .journey-drop {
-    position: absolute; top: 10px; bottom: -34px; left: 0; width: 1px;
-    background-color: color-mix(in srgb, var(--text) 40%, transparent);
-    transform: scaleY(0); transform-origin: top; transition: transform var(--dur-base) ease;
+  .journey-date {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    white-space: nowrap; font-size: 13px; color: var(--text-muted);
   }
-  .journey-item > summary:hover .journey-drop { transform: scaleY(1); }
-  @media (hover: none) {
-    .journey-item > summary:hover::after { transform: scaleX(0); }
-    .journey-item > summary:hover .journey-drop { transform: scaleY(0); }
-  }
-  .journey-item::after {
-    content: ""; position: absolute; top: 10px; bottom: -34px; left: 0; width: 1px;
-    background-color: color-mix(in srgb, var(--text) 40%, transparent);
-    transform: scaleY(0); transform-origin: top; transition: transform var(--dur-base) ease;
-  }
-  .journey-item[open]::after { transform: scaleY(1); }
-  .journey-item[open] > summary::after { transform: scaleX(1); }
-  .journey-item[open] > summary:hover .journey-drop { transform: scaleY(0); }
-  /* Nothing below the last row to connect to. */
-  [data-experience-row]:last-child .journey-drop,
-  [data-experience-row]:last-child .journey-item::after { display: none; }
-  .journey-marker {
-    width: 10px; height: 10px; flex-shrink: 0;
-    margin-top: 6px;
-    border-radius: 9999px;
-    background-color: var(--marker-c, var(--border-strong));
-  }
-  /* Dates are plain tabular text; current roles get a green "now" dot
-     (.journey-now, styled unlayered at the end of this file). */
-  .journey-pill {
-    display: inline-flex; white-space: nowrap; color: var(--text-faint);
-    font-size: 13px; font-variant-numeric: tabular-nums;
-    transition: color var(--dur-base) ease;
-  }
-  .journey-item > summary:hover .journey-pill { color: var(--text-muted); }
-  .journey-now { font-size: 13px; }
-  .journey-body { padding-left: 24px; }
-  /* Phones: the date drops under the company line (see journey_row.astro),
-     so titles get the full width instead of truncating. */
+  .journey-dot { width: 5px; height: 5px; border-radius: 9999px; flex-shrink: 0; }
+  .journey-body { padding: 4px 12px 16px 58px; }
   @media (max-width: 639px) {
-    .journey-item > summary { flex-wrap: wrap; row-gap: 4px; }
-    .journey-body { padding-left: 42px; }
+    .journey-item > summary { flex-wrap: wrap; align-items: flex-start; column-gap: 12px; row-gap: 2px; }
+    .journey-title { white-space: normal; }
+    .journey-date { flex-basis: 100%; padding-left: 44px; }
+    .journey-body { padding-left: 56px; }
   }
-  /* Passive secret tooltips (inside <summary>) reveal when the row has keyboard focus. */
-  summary:focus-visible .secret-passive [role="tooltip"] { display: block; }
 
   /* Works cards (reference pattern: preview tile + centered caption + pill) */
   .work-card {
@@ -463,13 +426,12 @@
   /* 1024–1279px: pair doesn't fit — dock panel at the viewport edge,
      reserve a tight gutter so nothing overlaps. */
   @media (min-width: 1024px) and (max-width: 1279.98px) {
-    body { padding-left: calc(var(--rail) + 1.5rem); }
-    .skip-link { left: calc(var(--rail) + 1.5rem); }
+    .skip-link { left: 1.25rem; }
   }
   /* ≥1280px: content centres full-viewport; panel docks 20px left of it. */
   @media (min-width: 1280px) {
     body { padding-left: 0; }
-    .skip-link { left: calc(50% - 21rem); }
+    .skip-link { left: calc(50% - 460px + 1.25rem); }
   }
 
   /* Action buttons (hero row, form submit). Primary and secondary share one
@@ -503,19 +465,11 @@
   }
 
   .stat-number { font-variant-numeric: tabular-nums; }
-  /* Proof stats: 3 + 2 on a six-track grid (row one 3 × span-2, row two
-     2 × span-3) split by hairlines; phones 2 + 2 + 1. Tuned for five stats. */
-  .stats-grid > * { padding: 18px 0; border-bottom: 1px solid var(--border); }
-  @media (max-width: 639px) {
-    .stats-grid > :nth-child(odd) { padding-right: 14px; }
-    .stats-grid > :nth-child(even) { padding-left: 16px; border-left: 1px solid var(--border); }
-    .stats-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; padding-right: 0; }
-  }
-  @media (min-width: 640px) {
-    .stats-grid > * { grid-column: span 2; padding: 22px 24px; }
-    .stats-grid > :nth-child(n+4) { grid-column: span 3; }
-    .stats-grid > :is(:nth-child(1), :nth-child(4)) { padding-left: 0; }
-    .stats-grid > :is(:nth-child(2), :nth-child(3), :nth-child(5)) { border-left: 1px solid var(--border); }
+  /* Proof row: one hairline, five quiet figures. Matches the rest of the
+     page (no boxes, medium weight, lane dots) instead of a bordered table. */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px;
+    padding-top: 20px; border-top: 1px solid var(--border);
   }
   .skip-link {
     position: absolute; top: -100px; left: 1rem; z-index: 200;
@@ -565,7 +519,7 @@ details[open] > summary .row-chevron { transform: rotate(180deg); }
 
 @media (prefers-reduced-motion: reduce) {
   .row-chevron, .skip-link, .book-field { transition: none !important; }
-  .journey-item::after, .journey-item > summary::after, .journey-drop, .journey-pill { transition: none !important; }
+  .journey-item > summary { transition: none !important; }
   html.js [data-reveal] {
     opacity: 1 !important; filter: none !important;
     transform: none !important; transition: none !important;
@@ -585,18 +539,6 @@ details[open] > summary .row-chevron { transform: rotate(180deg); }
    utilities. */
 @media (hover: none) {
   .sticker-tip { display: none !important; }
-}
-
-/* Current-role date: the SecretTooltip trigger inside .journey-now gets a
-   green "now" dot. Unlayered so it beats the trigger's own utilities. */
-.journey-now [aria-describedby] {
-  align-items: center; gap: 6px; color: var(--text);
-  font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.journey-now [aria-describedby]::before {
-  content: ""; width: 6px; height: 6px; flex-shrink: 0; border-radius: 9999px;
-  background-color: var(--now);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--now) 20%, transparent);
 }
 
 /* Rail panel positioning. Unlayered on purpose: the transform must outrank
@@ -648,12 +590,15 @@ details[open] > summary .row-chevron { transform: rotate(180deg); }
     width: auto; height: 44px; justify-content: center; gap: 8px; border-radius: 12px;
     border: 1px solid var(--border); font-size: 13px; font-weight: 500; color: var(--text-muted);
   }
-  #theme-toggle::after { content: "Dark mode"; }
-  html.dark #theme-toggle::after { content: "Light mode"; }
+  .rail-foot [data-theme-toggle]::after { content: "Dark mode"; }
+  html.dark .rail-foot [data-theme-toggle]::after { content: "Light mode"; }
   #rail-close { background-color: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
 }
+/* Desktop has no sidebar: the page is short enough to scroll, the résumé
+   and contact links live in the hero and contact line, and the theme and
+   sound toggles sit in the footer. The panel is the phone menu only. */
 @media (min-width: 1024px) {
-  #rail-panel { transform: translate(0, 0); --node-bg: var(--bg); }
+  #rail-panel, #rail-backdrop { display: none; }
 }
 /* ≥1280px: dock the panel 20px left of the centred 672px column
    (50% − 21rem half-column − 1.25rem gap − 12.75rem rail).
@@ -734,3 +679,161 @@ details[open] > summary .row-chevron { transform: rotate(180deg); }
   [data-tip-host] > :is([role="tooltip"], [data-tip]),
   details::details-content { transition: none !important; }
 }
+
+/* ---- v2.6 homepage polish ---------------------------------------------- */
+
+/* Hero sentence: big, tight tracking, airy leading so the inline chips have
+   room. html has zoom: 1.1, so these sizes render ~10% larger. */
+.hbio {
+  font-size: clamp(19px, 0.9vw + 12px, 24.5px);
+  line-height: 1.64; font-weight: 500; letter-spacing: -0.022em;
+  max-width: 33em; text-wrap: pretty; color: var(--text);
+}
+@media (max-width: 760px) {
+  .hbio { font-size: clamp(18px, 4.8vw, 20px); }
+  .lane-switch { white-space: normal; }
+  .lane-switch button { white-space: nowrap; }
+}
+.lane-switch { white-space: nowrap; }
+.lane-switch button {
+  font: inherit; letter-spacing: inherit; line-height: inherit;
+  padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--text-faint); transition: color var(--dur-base) ease;
+}
+.lane-switch button:hover { color: var(--text); }
+.lane-switch button[aria-pressed="true"] {
+  color: var(--text);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em;
+}
+/* Inline chips: logo tile + name, no box at rest; the grey pill fades in on
+   hover. Negative margins cancel the padding so nothing shifts. */
+.hbio .chip {
+  display: inline; padding: .1em .24em .12em .16em; margin: 0 -.24em 0 -.16em;
+  border-radius: .34em; white-space: nowrap; color: var(--text);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-color var(--dur-base) ease;
+}
+.hbio a.chip:hover { background-color: var(--surface); }
+.hbio .chip img {
+  display: inline-block; box-sizing: content-box;
+  width: .74em; height: .74em; padding: .1em; margin-right: .3em; vertical-align: -.14em;
+  background: #fff; border: 1px solid rgb(0 0 0 / 0.07); border-radius: .26em; object-fit: contain;
+}
+@keyframes rise { from { opacity: 0; filter: blur(6px); transform: translateY(.35em); } }
+.rise { animation: rise .9s var(--ease-out-expo) both; }
+
+/* One lane at a time: <main data-lane> picks which half shows. */
+[data-lane="software"] [data-lane-only="marketing"],
+[data-lane="marketing"] [data-lane-only="software"] { display: none; }
+
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 11px; background: var(--surface); font-size: 13px; }
+.seg button {
+  height: 28px; padding: 0 12px; border-radius: 8px; font-weight: 500; cursor: pointer;
+  color: var(--text-muted); transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] {
+  background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.sechead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.sechead h2 { font-size: 14px; font-weight: 500; color: var(--text-muted); }
+
+/* Work strip: bleeds to the viewport's right edge, scrolls sideways. */
+.strip {
+  --plate-h: 300px;
+  margin-top: 16px; overflow-x: auto;
+  width: 100%;
+  scrollbar-width: none;
+}
+.strip::-webkit-scrollbar { display: none; }
+.strip-track { display: flex; gap: 14px; width: max-content; padding: 2px 0 8px var(--lead, 0px); }
+.strip-set { display: flex; gap: 14px; }
+.plate { margin: 0; width: 320px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
+.plate[data-shape="wide"] { width: 460px; }
+.plate[data-shape="phone"] { width: 220px; }
+.plate-frame {
+  height: var(--plate-h); padding: 12px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 16px; background: #fff;
+}
+html.dark .plate-frame { background: var(--surface); }
+.plate-frame img {
+  width: 100%; height: 100%; object-fit: cover; object-position: top;
+  border-radius: 8px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06);
+  transition: transform .5s var(--ease-out-expo);
+}
+.plate[data-shape="phone"] .plate-frame img { border-radius: 14px; }
+a.plate-frame:hover img { transform: translateY(-3px); }
+.plate-initials { font-size: 14px; font-weight: 600; color: var(--text-faint); }
+.plate figcaption { padding: 0 4px; font-size: 14px; line-height: 1.4; }
+.plate-line { display: flex; align-items: baseline; gap: 8px; }
+.plate-name { font-weight: 500; white-space: nowrap; }
+.plate-what { color: var(--text-muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.plate-meta { margin-top: 3px; gap: 10px; font-size: 13px; }
+.plate-metric { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; color: var(--sw); }
+[data-lane-only="marketing"] .plate-metric { color: var(--mkt-text); }
+.plate-dot { width: 5px; height: 5px; border-radius: 9999px; background: currentColor; flex-shrink: 0; transform: translateY(-1px); }
+.plate-year { margin-left: auto; flex-shrink: 0; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .strip { --plate-h: 240px; }
+  .plate[data-shape="wide"] { width: 340px; }
+  .plate[data-shape="phone"] { width: 180px; }
+  .plate { width: 280px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+  .plate-frame img { transition: none; }
+}
+
+/* Phones: 2×2. The partner count drops out (the other three marketing
+   stats carry it), so nothing sits alone on a last row. */
+@media (max-width: 639px) {
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+  .stats-grid > :nth-child(3) { display: none; }
+}
+
+/* The label used inside phone cards; desktop keeps the caption below. */
+.plate-tag { display: none; }
+
+/* Phones, after peteabu.com's mobile lane: 290px × 506px white cards (the
+   html zoom of 1.1 is why these read smaller), 16px apart, a faint ring
+   instead of a border, the shot floating in the middle, and a label pinned
+   bottom-left: logo, name, then what it is. */
+@media (max-width: 640px) {
+  .strip-track, .strip-set { gap: 14px; }
+  .plate, .plate[data-shape="wide"], .plate[data-shape="phone"] { position: relative; width: 264px; gap: 0; }
+  .plate-frame {
+    height: min(55svh, 460px); padding: 16px 16px 42px; border: 0; border-radius: 20px;
+    box-shadow: 0 0 0 1px rgb(18 17 16 / 0.067);
+  }
+  html.dark .plate-frame { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08); }
+  .plate-frame img { object-fit: contain; object-position: center; box-shadow: none; }
+  .plate[data-shape="wide"] .plate-frame img, .plate[data-shape="card"] .plate-frame img {
+    height: auto; max-height: 100%; border-radius: 8px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06);
+  }
+  .plate figcaption { display: none; }
+  .plate-tag {
+    position: absolute; left: 11px; bottom: 11px; max-width: calc(100% - 22px);
+    display: flex; align-items: center; height: 24px; padding: 0 8px 0 4px; gap: 5px;
+    border-radius: 7px; background: rgb(18 17 16 / 0.045); font-size: 11.5px; white-space: nowrap;
+    overflow: hidden; pointer-events: none;
+  }
+  html.dark .plate-tag { background: rgb(255 255 255 / 0.08); }
+  .plate-tag:not(:has(img)) { padding-left: 8px; }
+  .plate-tag img { width: 16px; height: 16px; border-radius: 4px; object-fit: contain; flex-shrink: 0; }
+  .plate-tag b { font-weight: 500; color: var(--text); flex-shrink: 0; }
+  .plate-tag span { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Liquid segmented control: one thumb slides between options, stretching
+   across both mid-move (see seg-thumb in index.astro). */
+.seg { position: relative; isolation: isolate; }
+.seg-thumb {
+  position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: 0;
+  border-radius: 8px; background: var(--bg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  pointer-events: none;
+}
+.seg.has-thumb button[aria-pressed="true"], .seg.has-thumb button[aria-selected="true"] { background: transparent; box-shadow: none; }
+@media (max-width: 640px) { #contact .chip { font-size: .8em; } }
+.hbio-sm { font-size: 16px; line-height: 1.6; letter-spacing: -0.01em; color: var(--text-muted); }
+.hbio-sm .chip { color: var(--text); }
