@@ -178,12 +178,13 @@ const toggles = () => Array.from(document.querySelectorAll<HTMLElement>("[data-s
 
 const init = () => {
   const btns = toggles();
-  let stored = false;
+  let muted = false;
   try {
-    stored = localStorage.getItem("consent") === "all" && localStorage.getItem("sound") === "on";
+    muted = localStorage.getItem("consent") === "all" && localStorage.getItem("sound") === "off";
   } catch {}
-  // Pages without a toggle stay silent, as before; the mixer page starts on.
-  enabled = !!document.querySelector("[data-sound-lab]") || (btns.length > 0 && stored);
+  // On by default (it still waits for a first gesture); a saved mute wins.
+  // Pages without a toggle stay silent; the mixer page is always on.
+  enabled = !!document.querySelector("[data-sound-lab]") || (btns.length > 0 && !muted);
   btns.forEach(paint);
 };
 

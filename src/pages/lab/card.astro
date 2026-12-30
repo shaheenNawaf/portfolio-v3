@@ -1,0 +1,642 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import BaseLayout from "../../layouts/layout.astro";
+import SiteFooter from "../../components/site_footer.astro";
+
+// Every project screenshot in public/, for the tray.
+const FOLDERS = ["cardforge", "gymeasy", "typed", "agripinoy", "staysafe", "jcsd", "yohoho", "rivalry"];
+const library = FOLDERS.flatMap((dir) => {
+  try {
+    return fs
+      .readdirSync(path.join(process.cwd(), "public", dir))
+      .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
+      .map((f) => `/${dir}/${f}`);
+  } catch {
+    return [];
+  }
+});
+---
+
+<BaseLayout title="Card builder — Shaheen Al Adwani" noindex>
+  <main id="main" class="wrap pt-10 md:pt-16 pb-4">
+    <p class="text-[12px] faint">
+      Lab · <a href="/lab/sound" class="hover:underline underline-offset-4">Sound</a> ·
+      <span class="fg">Card</span>
+    </p>
+    <h1 class="mt-1 text-h1 md:text-h1-lg font-semibold tracking-[-0.02em] leading-[1.15]">Card builder</h1>
+    <p class="mt-2 text-[14px] muted leading-[1.7] max-w-[62ch]">
+      The link preview LinkedIn, X, Slack and iMessage show. Drag screenshots from the tray, or drop your own files,
+      onto the card. Drag to move, pull the corner dot to resize, and turn the dot above an image to rotate it (hold
+      Shift to snap to 15°; double-click it to straighten). Delete removes. What you see is exactly what downloads.
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-[13px]">
+      <div class="seg" role="group" aria-label="Card theme">
+        <button type="button" data-theme-pick="light" aria-pressed="true">Light</button>
+        <button type="button" data-theme-pick="dark" aria-pressed="false">Dark</button>
+      </div>
+      <label class="flex items-center gap-2">
+        <span class="muted">Headline</span>
+        <input data-headline class="field w-[19rem]" spellcheck="false" />
+      </label>
+      <label class="flex items-center gap-2">
+        <span class="muted">Size</span>
+        <input type="range" min="56" max="110" step="1" data-size class="lab-range w-28" />
+        <output data-size-out class="w-8 tabular-nums muted"></output>
+      </label>
+    </div>
+    <p class="mt-1.5 text-[12px] faint">Wrap a word in [brackets] to grey it out, like [and].</p>
+
+    <div class="mt-4 relative" data-drop>
+      <canvas width="1200" height="630" tabindex="0" aria-label="Link preview card. Click an image to select it."
+        class="block w-full h-auto rounded-[var(--radius)] border border-[color:var(--border)] outline-none focus-visible:ring-2 ring-[color:var(--text)]"></canvas>
+      <div data-drop-hint class="drop-hint" hidden>Drop to add</div>
+    </div>
+
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" class="lab-btn" data-act="front" disabled>Bring to front</button>
+      <button type="button" class="lab-btn" data-act="back" disabled>Send to back</button>
+      <button type="button" class="lab-btn" data-act="remove" disabled>Remove</button>
+      <label class="ml-2 flex items-center gap-2 text-[13px]">
+        <span class="muted">Angle</span>
+        <input type="range" min="-180" max="180" step="1" value="0" data-angle class="lab-range w-32" disabled />
+        <input type="number" min="-180" max="180" step="1" value="0" data-angle-num class="field w-[4.5rem] tabular-nums" disabled />
+        <span class="muted">°</span>
+      </label>
+      <span class="mx-1 h-5 w-px bg-[color:var(--border)]" aria-hidden="true"></span>
+      <button type="button" class="lab-btn" data-act="reset">Start over</button>
+      <button type="button" class="lab-btn lab-btn-primary ml-auto" data-act="download">Download JPG</button>
+    </div>
+    <p data-status class="mt-2 min-h-[1.2em] text-[12px] faint" aria-live="polite"></p>
+
+    <section class="mt-8">
+      <h2 class="text-[15px] font-semibold tracking-tight">Screenshots</h2>
+      <p class="mt-0.5 text-[13px] muted">Drag onto the card, or click to add one.</p>
+      <div class="tray mt-3">
+        {
+          library.map((src) => (
+            <button type="button" class="tray-item" data-src={src} title={src} draggable="true" data-ui-sound="none">
+              <img src={src} alt="" loading="lazy" draggable="false" />
+            </button>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); padding: 2px; }
+  .seg button { padding: 0.25rem 0.7rem; border-radius: calc(var(--radius) - 2px); color: var(--text-muted); }
+  .seg button[aria-pressed="true"] { background: var(--surface-strong); color: var(--text); }
+  .field {
+    border: 1px solid var(--border); border-radius: var(--radius); background: transparent;
+    padding: 0.3rem 0.6rem; color: var(--text);
+  }
+  .field:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+  .lab-range { accent-color: var(--text); }
+  .lab-btn {
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 0.3rem 0.75rem; font-size: 13px;
+    transition: background-color var(--dur-fast), opacity var(--dur-fast);
+  }
+  .lab-btn:hover:not(:disabled) { background: var(--surface); }
+  .lab-btn:disabled { opacity: 0.4; cursor: default; }
+  .lab-btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .lab-btn-primary:hover:not(:disabled) { background: var(--text); opacity: 0.85; }
+  canvas { cursor: default; touch-action: none; }
+  .drop-hint {
+    position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--radius);
+    border: 2px dashed var(--text); background: color-mix(in srgb, var(--bg) 60%, transparent);
+    font-size: 14px; font-weight: 600; pointer-events: none;
+  }
+  .drop-hint[hidden] { display: none; }
+  .tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  .tray-item {
+    aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); cursor: grab; transition: border-color var(--dur-fast);
+  }
+  .tray-item:hover { border-color: var(--text); }
+  .tray-item img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+</style>
+
+<script>
+  type Shot = { src: string; x: number; y: number; w: number; a?: number }; // a: degrees, clockwise
+  type State = { theme: "light" | "dark"; headline: string; size: number; shots: Shot[] };
+
+  const W = 1200, H = 630, PAD = 72, HANDLE = 26;
+  const KEY = "lab-card";
+  const FONT = '"Geist Sans", system-ui, sans-serif';
+  const PALETTE = {
+    light: { bg: "#f7f6f4", text: "#1b1b1f", faint: "#8e8e98", border: "#e4e3df", dot: "#ea580c", badge: "#3b82f6", shadow: "rgb(0 0 0 / .14)" },
+    dark: { bg: "#272629", text: "#e9e9ec", faint: "#8e8e98", border: "#454449", dot: "#f97316", badge: "#60a5fa", shadow: "rgb(0 0 0 / .45)" },
+  };
+  // A + B: the big headline on the left, product screens bleeding off the right.
+  const START: State = {
+    theme: "light",
+    headline: "I build software [and] grow products.",
+    size: 88,
+    shots: [
+      { src: "/cardforge/marketplace.jpg", x: 790, y: 92, w: 600 },
+      { src: "/typed/home.jpg", x: 728, y: 262, w: 180 },
+    ],
+  };
+
+  const canvas = document.querySelector("canvas")!;
+  const ctx = canvas.getContext("2d")!;
+  const status = document.querySelector<HTMLElement>("[data-status]")!;
+  const clone = (s: State): State => JSON.parse(JSON.stringify(s));
+
+  let state: State = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
+      if (saved?.shots) return { ...clone(START), ...saved };
+    } catch {}
+    return clone(START);
+  })();
+  let selected: Shot | null = null;
+
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      status.textContent = "Too big to remember after a reload, but it's all still here until you leave.";
+    }
+  };
+
+  // ------------------------------------------------------------ images
+
+  const images = new Map<string, HTMLImageElement>();
+  const image = (src: string) => {
+    let img = images.get(src);
+    if (!img) {
+      img = new Image();
+      img.onload = () => draw();
+      img.src = src;
+      images.set(src, img);
+    }
+    return img;
+  };
+  const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+  const heightOf = (s: Shot) => {
+    const img = image(s.src);
+    return ready(img) ? (s.w * img.naturalHeight) / img.naturalWidth : s.w * 0.62;
+  };
+
+  // Dropped files are shrunk to 1600px and kept as data URLs, so the layout
+  // survives a reload without uploading anything anywhere.
+  const fromFile = (file: File) =>
+    new Promise<string>((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * k);
+        c.height = Math.round(img.naturalHeight * k);
+        c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", 0.9));
+      };
+      img.onerror = () => (URL.revokeObjectURL(url), reject());
+      img.src = url;
+    });
+
+  // ------------------------------------------------------------- drawing
+
+  const avatar = image("/og-image.jpg");
+  const badge = new Path2D(
+    "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z",
+  );
+  const tick = new Path2D("m9 12 2 2 4-4");
+
+  const roundRect = (x: number, y: number, w: number, h: number, r: number) => {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  };
+
+  // Splits the headline into words, with [bracketed] ones marked faint.
+  const words = (text: string) =>
+    text.split(/\s+/).filter(Boolean).map((w) => {
+      const faint = /^\[.*\]\W*$/.test(w);
+      return { text: faint ? w.replace(/[\[\]]/g, "") : w, faint };
+    });
+
+  // Shots rotate around their centre. `toLocal` maps a card point into the
+  // shot's own unrotated frame (0,0 = its top-left corner).
+  const ROT = 44; // rotate handle distance above the top edge
+  const rad = (s: Shot) => ((s.a ?? 0) * Math.PI) / 180;
+  const centre = (s: Shot) => ({ cx: s.x + s.w / 2, cy: s.y + heightOf(s) / 2 });
+  const toLocal = (s: Shot, x: number, y: number) => {
+    const { cx, cy } = centre(s), t = -rad(s), dx = x - cx, dy = y - cy;
+    return { x: dx * Math.cos(t) - dy * Math.sin(t) + s.w / 2, y: dx * Math.sin(t) + dy * Math.cos(t) + heightOf(s) / 2 };
+  };
+  const toWorld = (s: Shot, lx: number, ly: number) => {
+    const { cx, cy } = centre(s), t = rad(s), dx = lx - s.w / 2, dy = ly - heightOf(s) / 2;
+    return { x: cx + dx * Math.cos(t) - dy * Math.sin(t), y: cy + dx * Math.sin(t) + dy * Math.cos(t) };
+  };
+  const inShotFrame = (s: Shot, fn: (w: number, h: number) => void) => {
+    const { cx, cy } = centre(s);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rad(s));
+    ctx.translate(-s.w / 2, -heightOf(s) / 2);
+    fn(s.w, heightOf(s));
+    ctx.restore();
+  };
+
+  const drawShot = (s: Shot, p: (typeof PALETTE)["light"]) => {
+    const img = image(s.src);
+    const r = Math.max(10, Math.min(26, s.w * 0.06));
+    inShotFrame(s, (w, h) => {
+      // Canvas shadows ignore the rotation, so light still falls from above.
+      ctx.save();
+      ctx.shadowColor = p.shadow;
+      ctx.shadowBlur = 40;
+      ctx.shadowOffsetY = 18;
+      roundRect(0, 0, w, h, r);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      roundRect(0, 0, w, h, r);
+      ctx.clip();
+      if (ready(img)) ctx.drawImage(img, 0, 0, w, h);
+      ctx.restore();
+      roundRect(0.5, 0.5, w - 1, h - 1, r);
+      ctx.strokeStyle = p.border;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+  };
+
+  const draw = (forExport = false) => {
+    const p = PALETTE[state.theme];
+    ctx.letterSpacing = "0px";
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    state.shots.forEach((s) => drawShot(s, p));
+
+    // Who: avatar, name, badge.
+    const ax = PAD, ay = 64, as = 76;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(ax + as / 2, ay + as / 2, as / 2, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = p.border;
+    ctx.fillRect(ax, ay, as, as);
+    if (ready(avatar)) {
+      const side = Math.min(avatar.naturalWidth, avatar.naturalHeight);
+      const sx = (avatar.naturalWidth - side) / 2, sy = (avatar.naturalHeight - side) * 0.3;
+      ctx.drawImage(avatar, sx, sy, side, side, ax, ay, as, as);
+    }
+    ctx.restore();
+    ctx.font = `600 30px ${FONT}`;
+    ctx.letterSpacing = "-0.45px";
+    ctx.fillStyle = p.text;
+    ctx.textBaseline = "middle";
+    const nx = ax + as + 18;
+    ctx.fillText("Shaheen Al Adwani", nx, ay + as / 2 + 1);
+    const bx = nx + ctx.measureText("Shaheen Al Adwani").width + 10;
+    ctx.save();
+    ctx.translate(bx, ay + as / 2 - 13);
+    ctx.scale(26 / 24, 26 / 24);
+    ctx.fillStyle = p.badge;
+    ctx.fill(badge);
+    ctx.strokeStyle = p.bg;
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.stroke(tick);
+    ctx.restore();
+
+    // Headline, wrapped to the left half.
+    const size = state.size;
+    ctx.font = `600 ${size}px ${FONT}`;
+    ctx.letterSpacing = `${(-0.035 * size).toFixed(2)}px`;
+    ctx.textBaseline = "alphabetic";
+    // ~610px: at 88px that breaks as "I build software / and grow / products."
+    const maxW = 610;
+    const space = ctx.measureText(" ").width;
+    const lines: { text: string; faint: boolean; w: number }[][] = [[]];
+    let lineW = 0;
+    for (const w of words(state.headline)) {
+      const ww = ctx.measureText(w.text).width;
+      const line = lines[lines.length - 1];
+      if (line.length && lineW + space + ww > maxW) {
+        lines.push([]);
+        lineW = 0;
+      }
+      const cur = lines[lines.length - 1];
+      lineW += (cur.length ? space : 0) + ww;
+      cur.push({ ...w, w: ww });
+    }
+    let y = ay + as + 44 + size * 0.82;
+    for (const line of lines) {
+      let x = PAD;
+      for (const w of line) {
+        ctx.fillStyle = w.faint ? p.faint : p.text;
+        ctx.fillText(w.text, x, y);
+        x += w.w + space;
+      }
+      y += size * 1.04;
+    }
+
+    // URL, bottom left.
+    ctx.font = `600 26px ${FONT}`;
+    ctx.letterSpacing = "-0.26px";
+    ctx.textBaseline = "alphabetic";
+    let ux = PAD;
+    const uy = H - 64;
+    for (const [t, c] of [["shaheen", p.text], [".", p.dot], ["works", p.text]] as const) {
+      ctx.fillStyle = c;
+      ctx.fillText(t, ux, uy);
+      ux += ctx.measureText(t).width;
+    }
+
+    // Selection (never exported).
+    if (selected && !forExport) {
+      inShotFrame(selected, (w, h) => {
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 6]);
+        ctx.strokeRect(-4, -4, w + 8, h + 8);
+        ctx.setLineDash([]);
+        // Rotate handle: a stem and an open dot above the top edge.
+        ctx.beginPath();
+        ctx.moveTo(w / 2, -4);
+        ctx.lineTo(w / 2, -ROT + HANDLE / 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(w / 2, -ROT, HANDLE / 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff";
+        ctx.fill();
+        ctx.stroke();
+        // Resize handle: a solid dot on the bottom-right corner.
+        ctx.beginPath();
+        ctx.arc(w + 4, h + 4, HANDLE / 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#3b82f6";
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.stroke();
+      });
+    }
+  };
+
+  // ------------------------------------------------------------ editing
+
+  const toCanvas = (e: { clientX: number; clientY: number }) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) * W) / r.width, y: ((e.clientY - r.top) * H) / r.height };
+  };
+  const hit = (x: number, y: number) =>
+    [...state.shots].reverse().find((s) => {
+      const l = toLocal(s, x, y);
+      return l.x >= 0 && l.x <= s.w && l.y >= 0 && l.y <= heightOf(s);
+    }) ?? null;
+  const onHandle = (s: Shot, x: number, y: number) => {
+    const l = toLocal(s, x, y);
+    return Math.hypot(l.x - (s.w + 4), l.y - (heightOf(s) + 4)) <= HANDLE;
+  };
+  const onRotate = (s: Shot, x: number, y: number) => {
+    const l = toLocal(s, x, y);
+    return Math.hypot(l.x - s.w / 2, l.y + ROT) <= HANDLE;
+  };
+  const pointerAngle = (s: Shot, x: number, y: number) => {
+    const { cx, cy } = centre(s);
+    return (Math.atan2(y - cy, x - cx) * 180) / Math.PI + 90;
+  };
+  const norm = (a: number) => Math.round((((a + 180) % 360) + 360) % 360 - 180);
+
+  const angle = document.querySelector<HTMLInputElement>("[data-angle]")!;
+  const angleNum = document.querySelector<HTMLInputElement>("[data-angle-num]")!;
+  const syncAngle = () => {
+    const a = String(selected?.a ?? 0);
+    angle.value = angleNum.value = a;
+    angle.disabled = angleNum.disabled = !selected;
+  };
+  const setAngle = (a: number) => {
+    if (!selected) return;
+    selected.a = norm(a);
+    syncAngle();
+    draw();
+  };
+
+  const actions = document.querySelectorAll<HTMLButtonElement>("[data-act=front],[data-act=back],[data-act=remove]");
+  const select = (s: Shot | null) => {
+    selected = s;
+    actions.forEach((b) => (b.disabled = !s));
+    syncAngle();
+    draw();
+  };
+
+  let drag:
+    | { mode: "move"; dx: number; dy: number }
+    | { mode: "size"; tl: { x: number; y: number } }
+    | { mode: "turn"; offset: number }
+    | null = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    const { x, y } = toCanvas(e);
+    canvas.focus({ preventScroll: true });
+    if (selected && onRotate(selected, x, y))
+      drag = { mode: "turn", offset: (selected.a ?? 0) - pointerAngle(selected, x, y) };
+    else if (selected && onHandle(selected, x, y)) drag = { mode: "size", tl: toWorld(selected, 0, 0) };
+    else {
+      const s = hit(x, y);
+      select(s);
+      if (!s) return;
+      drag = { mode: "move", dx: x - s.x, dy: y - s.y };
+    }
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const { x, y } = toCanvas(e);
+    if (!drag || !selected) {
+      const over =
+        selected && onRotate(selected, x, y) ? "grab" : selected && onHandle(selected, x, y) ? "nwse-resize" : hit(x, y) ? "move" : "default";
+      canvas.style.cursor = over;
+      return;
+    }
+    if (drag.mode === "move") {
+      selected.x = Math.round(x - drag.dx);
+      selected.y = Math.round(y - drag.dy);
+    } else if (drag.mode === "turn") {
+      const a = pointerAngle(selected, x, y) + drag.offset;
+      setAngle(e.shiftKey ? Math.round(a / 15) * 15 : a);
+      return;
+    } else {
+      // Resize with the top-left corner pinned, even when rotated.
+      const t = -rad(selected), dx = x - drag.tl.x, dy = y - drag.tl.y;
+      selected.w = Math.round(Math.max(60, dx * Math.cos(t) - dy * Math.sin(t) - 4));
+      const c = Math.cos(rad(selected)), s = Math.sin(rad(selected)), hw = selected.w / 2, hh = heightOf(selected) / 2;
+      const cx = drag.tl.x + hw * c - hh * s, cy = drag.tl.y + hw * s + hh * c;
+      selected.x = Math.round(cx - hw);
+      selected.y = Math.round(cy - hh);
+    }
+    draw();
+  });
+  const endDrag = () => {
+    if (drag) save();
+    drag = null;
+  };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("dblclick", (e) => {
+    const { x, y } = toCanvas(e);
+    if (selected && onRotate(selected, x, y)) {
+      setAngle(0);
+      save();
+    }
+  });
+  angle.addEventListener("input", () => setAngle(Number(angle.value)));
+  angle.addEventListener("change", save);
+  angleNum.addEventListener("change", () => {
+    setAngle(Number(angleNum.value) || 0);
+    save();
+  });
+  canvas.addEventListener("pointercancel", endDrag);
+
+  const layer = (front: boolean) => {
+    if (!selected) return;
+    state.shots = state.shots.filter((s) => s !== selected);
+    front ? state.shots.push(selected) : state.shots.unshift(selected);
+    save();
+    draw();
+  };
+  const remove = () => {
+    if (!selected) return;
+    state.shots = state.shots.filter((s) => s !== selected);
+    save();
+    select(null);
+  };
+
+  canvas.addEventListener("keydown", (e) => {
+    if (!selected) return;
+    const step = e.shiftKey ? 10 : 2;
+    const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    if (e.key === "Delete" || e.key === "Backspace") remove();
+    else if (e.key === "]") layer(true);
+    else if (e.key === "[") layer(false);
+    else if (e.key === "," || e.key === "<") (setAngle((selected.a ?? 0) - (e.shiftKey ? 15 : 1)), save());
+    else if (e.key === "." || e.key === ">") (setAngle((selected.a ?? 0) + (e.shiftKey ? 15 : 1)), save());
+    else if (moves[e.key]) {
+      selected.x += moves[e.key][0];
+      selected.y += moves[e.key][1];
+      save();
+      draw();
+    } else return;
+    e.preventDefault();
+  });
+
+  // Portrait shots (phones) start narrower than wide ones.
+  const add = (src: string, cx = 900, cy = 315) => {
+    const img = image(src);
+    const place = () => {
+      const portrait = ready(img) && img.naturalHeight > img.naturalWidth * 1.2;
+      const w = portrait ? 200 : 520;
+      const s: Shot = { src, w, x: 0, y: 0, a: 0 };
+      s.x = Math.round(cx - w / 2);
+      s.y = Math.round(cy - heightOf(s) / 2);
+      state.shots.push(s);
+      save();
+      select(s);
+    };
+    ready(img) ? place() : img.addEventListener("load", place, { once: true });
+  };
+
+  document.querySelectorAll<HTMLElement>(".tray-item").forEach((t) => {
+    t.addEventListener("click", () => add(t.dataset.src!));
+    t.addEventListener("dragstart", (e) => e.dataTransfer?.setData("text/x-shot", t.dataset.src!));
+  });
+
+  const drop = document.querySelector<HTMLElement>("[data-drop]")!;
+  const hint = document.querySelector<HTMLElement>("[data-drop-hint]")!;
+  drop.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    hint.hidden = false;
+  });
+  drop.addEventListener("dragleave", (e) => {
+    if (!drop.contains(e.relatedTarget as Node)) hint.hidden = true;
+  });
+  drop.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    hint.hidden = true;
+    const { x, y } = toCanvas(e);
+    const src = e.dataTransfer?.getData("text/x-shot");
+    if (src) return add(src, x, y);
+    const files = [...(e.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith("image/"));
+    if (!files.length) return;
+    for (const [i, f] of files.entries()) {
+      try {
+        add(await fromFile(f), x + i * 30, y + i * 30);
+      } catch {
+        status.textContent = `Couldn't read ${f.name}.`;
+      }
+    }
+  });
+
+  // -------------------------------------------------------------- controls
+
+  const headline = document.querySelector<HTMLInputElement>("[data-headline]")!;
+  const size = document.querySelector<HTMLInputElement>("[data-size]")!;
+  const sizeOut = document.querySelector<HTMLElement>("[data-size-out]")!;
+  const themes = document.querySelectorAll<HTMLButtonElement>("[data-theme-pick]");
+  const sync = () => {
+    headline.value = state.headline;
+    size.value = String(state.size);
+    sizeOut.textContent = String(state.size);
+    themes.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themePick === state.theme)));
+  };
+  headline.addEventListener("input", () => {
+    state.headline = headline.value;
+    save();
+    draw();
+  });
+  size.addEventListener("input", () => {
+    state.size = Number(size.value);
+    sizeOut.textContent = size.value;
+    save();
+    draw();
+  });
+  themes.forEach((b) =>
+    b.addEventListener("click", () => {
+      state.theme = b.dataset.themePick as State["theme"];
+      sync();
+      save();
+      draw();
+    }),
+  );
+
+  document.querySelector("[data-act=front]")!.addEventListener("click", () => layer(true));
+  document.querySelector("[data-act=back]")!.addEventListener("click", () => layer(false));
+  document.querySelector("[data-act=remove]")!.addEventListener("click", remove);
+  document.querySelector("[data-act=reset]")!.addEventListener("click", () => {
+    state = clone(START);
+    save();
+    sync();
+    select(null);
+  });
+  document.querySelector("[data-act=download]")!.addEventListener("click", () => {
+    draw(true);
+    canvas.toBlob(
+      (blob) => {
+        draw();
+        if (!blob) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "og-card.jpg";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        status.textContent = `Downloaded og-card.jpg (${Math.round(blob.size / 1024)} KB, 1200×630).`;
+      },
+      "image/jpeg",
+      0.92,
+    );
+  });
+
+  sync();
+  draw();
+  // Redraw once Geist is ready so the text isn't measured in a fallback font.
+  document.fonts.load(`600 88px ${FONT}`).then(() => draw());
+</script>

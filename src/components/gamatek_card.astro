@@ -7,7 +7,7 @@
 
 <aside id="gt-card" class="gt-card" aria-label="Gamatek" hidden>
   <div class="gt-panel">
-    <button type="button" class="gt-close" aria-label="Close" data-ui-sound="none">
+    <button type="button" class="gt-close gt-fold" aria-label="Minimise" data-ui-sound="none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
     <div class="gt-copy">
@@ -23,6 +23,10 @@
       <img src="/logos/gamatek.svg" alt="" width="30" height="30" />
       <span class="gt-mini-text"><small>My start-up</small><b>Gamatek <span aria-hidden="true">↗</span></b></span>
     </a>
+    <button type="button" class="gt-mini-expand" aria-label="Open the Gamatek card" aria-expanded="false">
+      <img src="/logos/gamatek.svg" alt="" width="30" height="30" />
+      <span class="gt-mini-text"><small>My start-up</small><b>Gamatek</b></span>
+    </button>
     <button type="button" class="gt-close gt-mini-close" aria-label="Close" data-ui-sound="none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
@@ -98,22 +102,32 @@
   @keyframes gm-tuft-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(3deg); } }
   @keyframes gm-wave { 0%, 100% { transform: rotate(0); } 14%, 46% { transform: rotate(30deg); } 30%, 62% { transform: rotate(-8deg); } 78% { transform: rotate(14deg); } }
   @keyframes gm-blink { 0%, 100% { transform: scaleY(0); } 45%, 55% { transform: scaleY(1); } }
-  /* Phones and tablets: the full card would cover the content, so it folds
-     into a pill in the bottom-right corner, level with the Menu button. */
-  .gt-mini { display: none; }
+  /* The pill. Phones and tablets always use it (the full card would cover
+     the content), level with the Menu button; it links out. On desktop it's
+     what the card folds into, and clicking it opens the card again. */
+  .gt-mini {
+    display: none; align-items: center; gap: 2px; padding: 5px 5px 5px 6px;
+    border-radius: 999px; background: #EFE6FF; box-shadow: 0 10px 28px rgba(40, 14, 90, .18);
+  }
+  .gt-mini-link, .gt-mini-expand { display: flex; align-items: center; gap: 9px; padding-right: 4px; color: #252525; text-align: left; cursor: pointer; }
+  .gt-mini-expand { display: none; }
+  .gt-mini-link img, .gt-mini-expand img { width: 30px; height: 30px; border-radius: 999px; flex-shrink: 0; }
+  .gt-mini-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .gt-mini-text small { font-size: 10.5px; color: #5E5A66; }
+  .gt-mini-text b { font-size: 14px; font-weight: 600; color: #8E42FF; }
+  .gt-mini-close { position: static; width: 26px; height: 26px; }
+  .gt-mini-expand:focus-visible, .gt-mini-link:focus-visible { outline: 3px solid #8E42FF; outline-offset: 3px; border-radius: 999px; }
+  @media (min-width: 1024px) {
+    .gt-card.is-mini { width: auto; }
+    .gt-card.is-mini .gt-panel { display: none; }
+    .gt-card.is-mini .gt-mini { display: flex; }
+    .gt-mini-link { display: none; }
+    .gt-mini-expand { display: flex; }
+  }
   @media (max-width: 1023.98px) {
     .gt-card { right: 16px; bottom: 16px; width: auto; }
     .gt-panel { display: none; }
-    .gt-mini {
-      display: flex; align-items: center; gap: 2px; padding: 5px 5px 5px 6px;
-      border-radius: 999px; background: #EFE6FF; box-shadow: 0 10px 28px rgba(40, 14, 90, .18);
-    }
-    .gt-mini-link { display: flex; align-items: center; gap: 9px; padding-right: 4px; color: #252525; }
-    .gt-mini-link img { width: 30px; height: 30px; border-radius: 999px; flex-shrink: 0; }
-    .gt-mini-text { display: flex; flex-direction: column; line-height: 1.1; }
-    .gt-mini-text small { font-size: 10.5px; color: #5E5A66; }
-    .gt-mini-text b { font-size: 14px; font-weight: 600; color: #8E42FF; }
-    .gt-mini-close { position: static; width: 26px; height: 26px; }
+    .gt-mini { display: flex; }
   }
   @media (prefers-reduced-motion: reduce) {
     .gt-card, .gt-gami, .gt-btn { transition: none; }
@@ -129,9 +143,14 @@
   const g = card?.querySelector<HTMLElement>(".gt-gami");
   const svg = g?.querySelector<SVGSVGElement>("svg");
   const KEY = "gt-card-closed";
-  const closed = () => {
-    try { return sessionStorage.getItem(KEY) === "1"; } catch { return false; }
+  const MINI = "gt-card-mini";
+  const get = (k: string) => {
+    try { return sessionStorage.getItem(k) === "1"; } catch { return false; }
   };
+  const set = (k: string, on: boolean) => {
+    try { on ? sessionStorage.setItem(k, "1") : sessionStorage.removeItem(k); } catch {}
+  };
+  const closed = () => get(KEY);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (card && panel && g && svg && !closed()) {
@@ -151,14 +170,23 @@
     const bannerUp = () => Boolean(banner && !banner.hasAttribute("hidden"));
     const work = document.getElementById("work");
     let shown = false;
+    const slideIn = () => requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("is-in")));
+    // Gami leans in from the edge and waves once the full card has landed.
+    const greet = () => {
+      g.classList.add("tuck");
+      setTimeout(() => { g.classList.remove("tuck"); start(); }, calm ? 0 : 650);
+      if (!calm) setTimeout(wave, 1300);
+    };
     const show = () => {
       if (shown || bannerUp() || closed()) return;
       shown = true;
       card.hidden = false;
-      requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("is-in")));
-      setTimeout(() => { g.classList.remove("tuck"); start(); }, calm ? 0 : 650);
-      if (!calm) setTimeout(wave, 1300);
+      slideIn();
+      if (!card.classList.contains("is-mini")) greet();
     };
+    // Folded earlier this session (desktop): come back as the pill, which is
+    // small enough to show straight away.
+    if (get(MINI)) card.classList.add("is-mini");
     // Wait for intent: a real scroll that reaches the work section, or 12s
     // on the page. Never on load.
     const reached = () => scrollY > 160 && Boolean(work && work.getBoundingClientRect().top < innerHeight * 0.6);
@@ -166,14 +194,40 @@
     addEventListener("scroll", check, { passive: true });
     setTimeout(show, 12000);
     document.querySelectorAll("#consent-allow, #consent-essential").forEach((b) => b.addEventListener("click", () => setTimeout(check, 50)));
+    if (get(MINI)) show();
     check();
 
-    card.querySelectorAll(".gt-close").forEach((b) => b.addEventListener("click", () => {
-      try { sessionStorage.setItem(KEY, "1"); } catch {}
+    // Desktop: the card's close folds it into the pill, the pill opens it
+    // again. Each swap slides the card out and back in.
+    const fold = card.querySelector<HTMLButtonElement>(".gt-fold")!;
+    const expand = card.querySelector<HTMLButtonElement>(".gt-mini-expand")!;
+    let busy = false;
+    const swap = (mini: boolean) => {
+      if (busy) return;
+      busy = true;
+      const hadFocus = card.contains(document.activeElement);
+      set(MINI, mini);
+      card.classList.remove("is-in");
+      if (mini) stop();
+      setTimeout(() => {
+        card.classList.toggle("is-mini", mini);
+        slideIn();
+        if (!mini) greet();
+        if (hadFocus) (mini ? expand : fold).focus({ preventScroll: true });
+        busy = false;
+      }, calm ? 0 : 450);
+    };
+    fold.addEventListener("click", () => swap(true));
+    expand.addEventListener("click", () => swap(false));
+
+    // The pill's close dismisses it for the session (phones and desktop).
+    card.querySelector(".gt-mini-close")!.addEventListener("click", () => {
+      set(KEY, true);
+      set(MINI, false);
       card.classList.remove("is-in");
       stop();
       setTimeout(() => (card.hidden = true), calm ? 0 : 450);
-    }));
+    });
     panel.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") wave(); });
     g.addEventListener("click", () => { lastWave = 0; wave(); blink(); });
 

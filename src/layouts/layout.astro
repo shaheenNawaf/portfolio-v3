@@ -21,8 +21,9 @@ const {
 const siteUrl = "https://shaheen.works";
 const siteName = `${personName} — Portfolio`;
 // New filename (not overwritten) so LinkedIn/Slack/X caches pick up the new card.
-const ogImage = `${siteUrl}/og-card-2027.jpg`;
-const ogImageAlt = `${personName} — Growth Marketer × Software Engineer: $355K+ campaign volume, 4:1 ROAS, 2 live SaaS products · shaheen.works`;
+// Built in /lab/card; dark reads better against white feeds.
+const ogImage = `${siteUrl}/og-card-2027b-dark.jpg`;
+const ogImageAlt = `${personName}: "I build software and grow products." Screens from GymEasy, Typed and CardForge · shaheen.works`;
 const canonicalURL = new URL(Astro.url.pathname, siteUrl);
 
 /** Entity graph: who this site is about + the page itself. */
@@ -84,11 +85,10 @@ const schema = {
 
     <script is:inline set:html={themeInit} />
 
-    {/* "s." mark. ?v bumps bust cached icons from the old design; sizes="32x32"
-        on the .ico lets Chrome prefer the SVG. */}
-    <link rel="icon" href="/favicon.ico?v=4" sizes="32x32" />
-    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
+    {/* Profile photo. ?v bumps bust icons cached from earlier designs; the
+        .ico carries 16-64px frames, so browsers pick a sharp size. */}
+    <link rel="icon" href="/favicon.ico?v=5" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5" />
     <link rel="manifest" href="/site.webmanifest" />
 
     <link rel="canonical" href={canonicalURL} />
