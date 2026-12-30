@@ -129,6 +129,17 @@ export const playCue = (name: CueName, opts: CueOptions = {}) => {
 export const audition = (name: CueName, variant: string, level = 1, opts: CueOptions = {}) =>
   play(name, variant, level, opts);
 
+/**
+ * The live context and the master bus, for one-off effects richer than a cue
+ * (the raider egg). Null while sound is off, the tab is hidden, or the page
+ * has had no gesture yet. `force` skips the on/off check, for auditioning.
+ */
+export const audioBus = (force = false): { c: AudioContext; out: AudioNode } | null => {
+  if ((!enabled && !force) || document.hidden) return null;
+  const c = boot();
+  return c && master && c.state !== "closed" ? { c, out: master } : null;
+};
+
 /** Swaps the live mix, e.g. while tuning at /lab/sound. */
 export const setMix = (next: Mix) => {
   mix = next;

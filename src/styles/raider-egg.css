@@ -1,0 +1,92 @@
+/* Raider easter eggs (src/scripts/raider-egg.ts). Small, hidden, and drawn in
+   the site's own tokens: popover colours, hairline borders, Geist Mono. */
+
+/* A tooltip like secret_tooltip.astro's, placed by script. */
+.re-tip {
+  position: absolute; z-index: 80; pointer-events: none; max-width: 15rem; width: max-content;
+  padding: 0.25rem 0.5rem; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--popover); color: var(--popover-fg); box-shadow: 0 1px 2px rgb(0 0 0 / .08);
+  font: 0.7rem/1.35 var(--font-mono);
+  opacity: 0; transform: translateY(3px); transition: opacity .15s ease, transform .2s var(--ease-out-expo);
+}
+.re-tip.is-in { opacity: 1; transform: none; }
+.re-tip small { display: block; color: var(--text-muted); font-size: 0.65rem; }
+
+/* Press G: a four-way emote wheel at the pointer. */
+.re-wheel {
+  position: fixed; z-index: 80; width: 216px; height: 216px; margin: -108px 0 0 -108px;
+  opacity: 0; transform: scale(.92); transition: opacity .12s ease, transform .18s var(--ease-out-expo);
+}
+.re-wheel.is-in { opacity: 1; transform: none; }
+.re-wheel::before {
+  content: ""; position: absolute; inset: 34px; border-radius: 50%;
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--popover) 70%, transparent);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.re-hub {
+  position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--popover); color: var(--text-muted); font: 500 10px/1 var(--font-mono);
+}
+.re-opt {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap;
+  padding: 0.3rem 0.6rem; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--popover); color: var(--popover-fg); font: 0.7rem/1.2 var(--font-mono);
+  transition: background-color .1s, color .1s, border-color .1s;
+}
+.re-opt[data-dir="0"] { transform: translateY(-74px); }
+.re-opt[data-dir="1"] { transform: translateX(70px); }
+.re-opt[data-dir="2"] { transform: translateY(74px); }
+.re-opt[data-dir="3"] { transform: translateX(-70px); }
+.re-opt.is-on, .re-opt:hover, .re-opt:focus-visible { background: var(--text); color: var(--bg); border-color: var(--text); outline: none; }
+
+/* The rubber duck in the footer. */
+.re-duck {
+  display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 6px; vertical-align: -3px;
+  opacity: .55; transition: opacity .15s, color .15s, transform .25s var(--ease-out-expo);
+}
+.re-duck:hover, .re-duck:focus-visible { opacity: 1; color: #e8b923; }
+.re-duck svg { width: 13px; height: 13px; }
+.re-duck.is-squeak { animation: re-squeak .35s var(--ease-out-expo); }
+@keyframes re-squeak { 30% { transform: scale(.78, 1.12); } 60% { transform: scale(1.12, .9) rotate(-8deg); } }
+
+/* The Speranza radio: a field-radio panel that types a line, top centre. */
+.re-radio {
+  position: fixed; z-index: 100000; top: 76px; left: 50%; width: min(340px, calc(100vw - 32px));
+  translate: -50% 0; pointer-events: none;
+  padding: 12px 14px 13px; border-radius: 10px;
+  background: rgb(17 16 14 / .95); color: #efe6d2; border: 1px solid #f3c13a;
+  box-shadow: 0 10px 35px rgb(0 0 0 / .6);
+  font: 11.5px/1.55 var(--font-mono);
+  animation: re-radio-in .3s var(--ease-out-expo) both;
+}
+.re-radio.is-out { animation: re-radio-out .35s ease forwards; }
+.re-radio-who { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; color: #f3c13a; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 10.5px; }
+.re-radio-who i { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; animation: re-led 1s steps(1) infinite; }
+.re-radio-line { min-height: 1.55em; }
+.re-radio-line::after { content: "▍"; color: #f3c13a; animation: re-led .9s steps(1) infinite; }
+@keyframes re-radio-in { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes re-radio-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes re-led { 50% { opacity: .25; } }
+
+/* Ducks tumbling down the screen, clickable. */
+.re-fall {
+  position: fixed; z-index: 99998; top: 0; width: 38px; height: 38px; margin-left: -19px; padding: 0;
+  cursor: grab; opacity: 0; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .25));
+  animation: re-tumble 2.4s linear 3 both;
+}
+.re-fall svg { width: 100%; height: 100%; }
+.re-fall.is-caught { animation: re-caught .3s ease forwards !important; }
+@keyframes re-tumble {
+  0% { transform: translateY(-50px) rotate(0deg); opacity: 0; }
+  6%, 94% { opacity: 1; }
+  100% { transform: translateY(calc(100vh + 50px)) rotate(var(--spin, 300deg)); opacity: 0; }
+}
+@keyframes re-caught { to { transform: scale(1.6); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .re-tip, .re-wheel { transition-duration: .01s; }
+  .re-radio, .re-radio.is-out { animation-duration: .01s; }
+  .re-fall { display: none; }
+  .re-duck.is-squeak { animation: none; }
+}

@@ -1,0 +1,7 @@
+{
+  "friendly": { "on": true, "text": "Don't shoot! I'm friendly." },
+  "wheel": { "on": true },
+  "away": { "on": true, "text": "Don't leave me topside, raider" },
+  "console": { "on": true },
+  "duck": { "on": true }
+}

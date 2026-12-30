@@ -1,7 +1,31 @@
 ---
 import BaseLayout from "../layouts/layout.astro";
 import SiteFooter from "../components/site_footer.astro";
-import { name, contact, resumes } from "../data/resume";
+import VerifiedBadge from "../components/verified_badge.astro";
+import { name, contact } from "../data/resume";
+
+// Built from the homepage's own parts (header row, hero sentence,
+// Experience-style rows) so a wrong link still feels like the same site.
+const exits = [
+  {
+    href: "/",
+    title: "Home",
+    sub: "Back to the front page",
+    icon: "M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1Z",
+  },
+  {
+    href: "/#work",
+    title: "Selected work",
+    sub: "Typed, GymEasy, CardForge and more",
+    icon: "M4.5 4.5h6v6h-6Zm9 0h6v6h-6Zm-9 9h6v6h-6Zm9 0h6v6h-6Z",
+  },
+  {
+    href: `mailto:${contact.email}`,
+    title: "Email me",
+    sub: contact.email,
+    icon: "M3.5 6.5h17v11h-17Zm0 0 8.5 6.5 8.5-6.5",
+  },
+];
 ---
 
 <BaseLayout
@@ -9,73 +33,69 @@ import { name, contact, resumes } from "../data/resume";
   description="The page you are looking for does not exist."
   noindex
 >
-  <main id="main" class="wrap min-h-[70dvh] flex items-center justify-center">
-    <div class="text-center">
-      <p class="eyebrow">404</p>
-        <h1 class="mt-3 text-h1 md:text-h1-lg font-semibold tracking-[-0.02em] leading-[1.15]">
-        Page not found
+  <main
+    id="main"
+    class="wrap flex flex-col gap-10 sm:gap-12 pt-10 md:pt-16 pb-10 min-h-[72dvh]"
+  >
+    <section class="pt-2">
+      <div class="flex items-center gap-2.5">
+        <a href="/" aria-label="Home" class="shrink-0 overflow-hidden rounded-full w-8 h-8">
+          <img src={contact.profileImage} alt="" width="32" height="32" class="w-full h-full object-cover" />
+        </a>
+        <p class="inline-flex items-center gap-1 text-[15px] font-semibold tracking-[-0.01em]">
+          <a href="/">{name}</a><VerifiedBadge />
+        </p>
+      </div>
+
+      <h1 class="hbio rise mt-7">
+        This page doesn’t exist.{" "}
+        <span class="muted">It moved, or the link is off by a&nbsp;letter.</span>
       </h1>
-      <p class="mt-4 text-[15px] muted leading-[1.7] max-w-md mx-auto">
-        The page you are looking for does not exist or has been moved. Pick a
-        destination below.
-      </p>
-      <div
-        class="mt-8 flex flex-wrap items-center justify-center gap-6 text-[13px]"
-      >
-        <a
-          href="/"
-          class="font-semibold fg underline-offset-4 hover:underline"
-        >
-          Back to home →
-        </a>
-        <a
-          href={`https://${contact.linkedin}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="muted hover:text-[color:var(--text)] transition-colors"
-        >
-          LinkedIn ↗
-        </a>
-        <a
-          href={resumes.software}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="muted hover:text-[color:var(--text)] transition-colors"
-        >
-          Software Eng resume ↗
-        </a>
-        <a
-          href={resumes.marketing}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="muted hover:text-[color:var(--text)] transition-colors"
-        >
-          Marketing resume ↗
-        </a>
-      </div>
-      <div
-        class="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[12px] faint"
-      >
-        <a
-          href="/#work"
-          class="hover:text-[color:var(--text)] transition-colors"
-          >Work</a
-        >
-        <span>/</span>
-        <a
-          href="/#experience"
-          class="hover:text-[color:var(--text)] transition-colors"
-          >Experience</a
-        >
-        <span>/</span>
-        <a
-          href={`mailto:${contact.email}`}
-          class="hover:text-[color:var(--text)] transition-colors"
-          >{contact.email}</a
-        >
-      </div>
-    </div>
+    </section>
+
+    <nav aria-label="Try instead">
+      <ul class="timeline">
+        {
+          exits.map((x) => (
+            <li>
+              <a class="nf-exit" href={x.href}>
+                <span class="journey-logo" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+                    <path d={x.icon} />
+                  </svg>
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="journey-title block">{x.title}</span>
+                  <span class="block text-[13px] muted truncate">{x.sub}</span>
+                </span>
+                <span class="journey-date">
+                  <span aria-hidden="true" class="nf-arrow">→</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
   </main>
 
   <SiteFooter />
 </BaseLayout>
+
+<style>
+  .nf-exit {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 12px; border-radius: 12px;
+    transition: background-color var(--dur-base) ease;
+  }
+  .nf-exit:hover, .nf-exit:focus-visible { background-color: var(--surface); }
+  .nf-exit .journey-logo { color: var(--text-muted); }
+  /* The Experience rows wrap their date under the title on phones; these
+     labels are short, so they stay on the right. */
+  .nf-exit .journey-date { flex-basis: auto; padding-left: 0; }
+  .nf-arrow { color: var(--text-faint); transition: transform var(--dur-base) var(--ease-out-expo), color var(--dur-base) ease; }
+  .nf-exit:hover .nf-arrow { transform: translateX(3px); color: var(--text); }
+  @media (prefers-reduced-motion: reduce) {
+    .nf-exit:hover .nf-arrow { transform: none; }
+  }
+</style>

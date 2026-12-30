@@ -15,7 +15,13 @@ import SoundToggle from "./sound_toggle.astro";
           class="cursor-pointer transition-colors hover:text-red-500"
           role="button"
           tabindex="0"
-          aria-label="Heart">❤</span>
+          aria-label="Heart">❤</span><button
+          type="button"
+          data-raider-duck
+          data-ui-sound="none"
+          aria-label="A rubber duck"
+          class="re-duck"
+          ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4.5a3.5 3.5 0 0 1 3.4 4.3c-.1.5.3 1 .8 1h.3c2.6 0 5.4-1.4 6.6-2.6.4-.4 1-.1 1 .4C21.6 13.4 18 18 12.4 18H8.6C5 18 2.6 15.6 3 12.8c.2-1.4 1.1-2.5 2.4-3.1.5-.2.7-.7.6-1.2a3.5 3.5 0 0 1 3.5-4Z"/><path d="M5.7 7.2 3 7.8c-.4.1-.5.6-.2.9l1.6 1.2" fill="#e8892b"/><circle cx="9.4" cy="7.3" r=".9" fill="var(--bg)"/></svg></button>
       </span>
       <nav class="flex items-center gap-4" aria-label="Legal">
         <a

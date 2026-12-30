@@ -1,0 +1,282 @@
+---
+import BaseLayout from "../../layouts/layout.astro";
+import SiteFooter from "../../components/site_footer.astro";
+import { contact } from "../../data/resume";
+
+const eggs = [
+  {
+    id: "friendly",
+    name: "Don't shoot",
+    where: "Rest the pointer on your photo for a second, or long-press it on a phone.",
+    why: "The game's best-known habit: raiders reach for the “Don't shoot!” emote before the gun.",
+    text: true,
+  },
+  {
+    id: "wheel",
+    name: "Emote wheel",
+    where: "Press G anywhere. Hold G and flick toward an option to pick it, or tap G and click.",
+    why: "G opens the voice and emote wheel on PC. Each pick gets a reply over the radio; “Wanna team up?” routes to your contact section.",
+  },
+  {
+    id: "away",
+    name: "Topside tab",
+    where: "Switch to another tab and look at this tab's title. Stay away 15 seconds or more, then come back.",
+    why: "Topside is what raiders call the surface. On return, the radio tells you how long you were out.",
+    text: true,
+  },
+  {
+    id: "console",
+    name: "Console greeting",
+    where: "Open DevTools (F12) and look at the Console.",
+    why: "For the developers who poke around. Says something extra on 30 October, launch day.",
+  },
+  {
+    id: "duck",
+    name: "Rubber duck",
+    where: "In the footer, right after the heart (the Portal egg's trigger). Click it.",
+    why: "The raider cousin of the Portal egg: ducks tumble down the screen, the Speranza radio has opinions, and catching one gets a quip. A common trinket fans love, and a debugging partner.",
+  },
+];
+---
+
+<BaseLayout title="Easter eggs — Shaheen Al Adwani" noindex>
+  <main id="main" class="wrap pt-10 md:pt-16 pb-4">
+    <p class="text-[12px] faint">
+      Lab · <a href="/lab/sound" class="hover:underline underline-offset-4">Sound</a> ·
+      <a href="/lab/card" class="hover:underline underline-offset-4">Card</a> ·
+      <span class="fg">Egg</span>
+    </p>
+    <h1 class="mt-1 text-h1 md:text-h1-lg font-semibold tracking-[-0.02em] leading-[1.15]">Raider eggs</h1>
+    <p class="mt-2 text-[14px] muted leading-[1.7] max-w-[62ch]">
+      Five nods to ARC Raiders in the spirit of the Portal egg: a hidden trigger, a short scene, a voice on the radio,
+      then it packs itself away (Esc clears it). This page runs your switches, so you can find each one here too.
+    </p>
+
+    <div class="mt-6 flex items-center gap-4">
+      <button
+        type="button"
+        id="avatar-egg"
+        aria-label="Profile picture"
+        data-ui-sound="none"
+        class="shrink-0 cursor-default overflow-hidden rounded-full w-8 h-8"
+      >
+        <img src={contact.profileImage} alt="" width="32" height="32" class="w-full h-full object-cover" />
+      </button>
+      <span class="text-[12px] faint">A copy of your photo, for trying the first one.</span>
+    </div>
+
+    <ol class="mt-6 divide-y hairline border-y hairline">
+      {
+        eggs.map((e, i) => (
+          <li class="py-5 grid gap-1.5" data-egg={e.id}>
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-[11px] faint w-5">{String(i + 1).padStart(2, "0")}</span>
+              <h2 class="text-[15px] font-semibold tracking-tight">{e.name}</h2>
+              <label class="lab-on ml-auto">
+                <input type="checkbox" data-k={`${e.id}.on`} /> On
+              </label>
+              <button type="button" class="lab-btn" data-try={e.id} data-ui-sound="none">
+                Try
+              </button>
+            </div>
+            <p class="pl-8 text-[13px] leading-[1.6]">{e.where}</p>
+            <p class="pl-8 text-[12.5px] muted leading-[1.6]">{e.why}</p>
+            {e.text && (
+              <label class="pl-8 mt-1 flex items-center gap-3 text-[13px]">
+                <span class="muted w-12 shrink-0">Text</span>
+                <input type="text" data-k={`${e.id}.text`} class="lab-input flex-1 max-w-sm" />
+              </label>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+
+    <section class="mt-12">
+      <h2 class="text-[15px] font-semibold tracking-tight">Sounds</h2>
+      <p class="mt-0.5 text-[13px] muted max-w-[62ch]">
+        Synthesized here, no game audio. Every sound has a close layer plus a darker, later copy, like the near and
+        far mics Embark records with.
+      </p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        {
+          [
+            ["radio", "Radio key-up"],
+            ["radioOut", "Radio sign-off"],
+            ["squeak", "Duck squeak"],
+            ["catch", "Catch a duck"],
+            ["wheel", "Wheel open"],
+            ["pick", "Wheel pick"],
+            ["home", "Welcome-back chord"],
+          ].map(([id, label]) => (
+            <button type="button" class="lab-btn" data-sfx={id} data-ui-sound="none">{label}</button>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mt-12">
+      <h2 class="text-[15px] font-semibold tracking-tight">Ship it</h2>
+      <p class="mt-0.5 text-[13px] muted">
+        Paste this into <code class="font-mono text-[12px]">src/data/raider-egg.json</code>. Your switches are saved in
+        this browser.
+      </p>
+      <pre
+        class="mt-3 overflow-x-auto rounded-[var(--radius)] border border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-3 font-mono text-[12px] leading-[1.6]"><code data-out /></pre>
+      <div class="mt-3 flex gap-2">
+        <button type="button" class="lab-btn" data-copy>Copy</button>
+        <button type="button" class="lab-btn" data-reset>Reset to site settings</button>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .lab-on {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .lab-on input {
+    accent-color: var(--text);
+  }
+  .lab-input {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    padding: 0.3rem 0.55rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .lab-btn {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.3rem 0.75rem;
+    font-size: 13px;
+    transition: background-color var(--dur-fast);
+  }
+  .lab-btn:hover {
+    background: var(--surface);
+  }
+</style>
+
+<script>
+  import { configure, SITE_EGG, sayFriendly, openWheel, greetConsole, squeakDuck, showTip, type EggConfig } from "../../scripts/raider-egg";
+  import * as sfx from "../../scripts/raider-sound";
+  import { audioBus } from "../../scripts/ui-sound";
+
+  // The soundboard plays even with site sound off: you pressed a button for it.
+  const sounds: Record<string, (b: sfx.Bus) => void> = {
+    radio: (b) => sfx.radioIn(2, b),
+    radioOut: (b) => sfx.radioOut(b),
+    squeak: (b) => sfx.squeak(1, false, b),
+    catch: (b) => (sfx.squeak(1.3, true, b), sfx.pickup(b)),
+    wheel: (b) => sfx.wheelOpen(b),
+    pick: (b) => sfx.wheelPick(b),
+    home: (b) => sfx.homeChord(b),
+  };
+  document.querySelectorAll<HTMLElement>("[data-sfx]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const b = audioBus(true);
+      if (b) sounds[btn.dataset.sfx!](b);
+    }),
+  );
+
+  const KEY = "lab-egg";
+  const clone = (c: EggConfig): EggConfig => JSON.parse(JSON.stringify(c));
+  // Fills a saved draft over the site settings, keeping only keys the settings have.
+  const merge = (base: any, over: any): any => {
+    if (!over || typeof over !== "object") return base;
+    for (const k of Object.keys(base))
+      if (k in over) base[k] = base[k] && typeof base[k] === "object" ? merge(base[k], over[k]) : over[k];
+    return base;
+  };
+  const load = (): EggConfig => {
+    try {
+      return merge(clone(SITE_EGG), JSON.parse(localStorage.getItem(KEY) ?? "null"));
+    } catch {
+      return clone(SITE_EGG);
+    }
+  };
+  let cfg = load();
+
+  const get = (path: string): unknown => path.split(".").reduce<any>((o, k) => o?.[k], cfg);
+  const set = (path: string, v: unknown) => {
+    const keys = path.split(".");
+    const last = keys.pop()!;
+    keys.reduce<any>((o, k) => o[k], cfg)[last] = v;
+  };
+  const fields = [...document.querySelectorAll<HTMLInputElement>("[data-k]")];
+
+  const render = () => {
+    for (const f of fields) {
+      const v = get(f.dataset.k!);
+      if (f.type === "checkbox") f.checked = !!v;
+      else if (document.activeElement !== f) f.value = String(v ?? "");
+    }
+    document.querySelector("[data-out]")!.textContent = JSON.stringify(cfg, null, 2);
+  };
+  const commit = () => {
+    configure(cfg);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(cfg));
+    } catch {}
+    render();
+  };
+  for (const f of fields)
+    f.addEventListener(f.type === "checkbox" ? "change" : "input", () => {
+      set(f.dataset.k!, f.type === "checkbox" ? f.checked : f.value);
+      commit();
+    });
+
+  const at = (b: HTMLElement) => {
+    const r = b.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top] as const;
+  };
+  const tries: Record<string, (b: HTMLElement) => void> = {
+    friendly: () => {
+      const a = document.getElementById("avatar-egg");
+      a?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => sayFriendly(a), 400);
+    },
+    wheel: (b) => {
+      const [x, y] = at(b);
+      openWheel(x - 140, y + 10);
+    },
+    away: (b) => showTip(`Switch tabs, then look up: “${cfg.away.text}”`, ...at(b), 3200),
+    console: (b) => {
+      greetConsole();
+      showTip("Printed. Open DevTools → Console.", ...at(b));
+    },
+    duck: () => {
+      const d = document.querySelector<HTMLElement>("[data-raider-duck]");
+      if (!d) return;
+      d.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => squeakDuck(d), 450);
+    },
+  };
+  document.querySelectorAll<HTMLElement>("[data-try]").forEach((b) => b.addEventListener("click", () => tries[b.dataset.try!](b)));
+
+  const copy = document.querySelector<HTMLButtonElement>("[data-copy]")!;
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(cfg, null, 2) + "\n");
+      copy.textContent = "Copied";
+    } catch {
+      copy.textContent = "Select and copy";
+    }
+    setTimeout(() => (copy.textContent = "Copy"), 1500);
+  });
+  document.querySelector("[data-reset]")!.addEventListener("click", () => {
+    cfg = clone(SITE_EGG);
+    commit();
+  });
+
+  configure(cfg);
+  render();
+</script>
