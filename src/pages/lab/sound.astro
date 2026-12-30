@@ -1,0 +1,272 @@
+---
+import BaseLayout from "../../layouts/layout.astro";
+import SiteFooter from "../../components/site_footer.astro";
+import ThemeToggle from "../../components/theme_toggle.astro";
+import { VARIANTS, type CueName } from "../../scripts/foley";
+import siteMix from "../../data/sound-mix.json";
+
+const NOTES: Record<string, [string, string]> = {
+  bamboo: ["Bamboo", "Hollow wood knock"],
+  felt: ["Felt", "Low, soft, no edge"],
+  pebble: ["Pebble", "Small stones, brighter"],
+  breath: ["Breath", "A puff of air, no pitch"],
+  keycap: ["Keycap", "Matte snap, woody body"],
+  latch: ["Latch", "Press, then the catch"],
+  woodblock: ["Woodblock", "Round and resonant"],
+  paper: ["Paper", "Airy, toneless snap"],
+  breeze: ["Breeze", "Air sweep, faint shimmer"],
+  page: ["Page", "A page turning"],
+  lamp: ["Lamp", "Pull-chain switch"],
+  chimes: ["Chimes", "Two soft wind-chime notes"],
+  celesta: ["Celesta", "Two warm notes, rising"],
+  kalimba: ["Kalimba", "Three plucked tines"],
+  marimba: ["Marimba", "Two wooden bars"],
+  glass: ["Glass", "One clear ring"],
+  cork: ["Cork", "Hollow, round, low"],
+  thread: ["Thread", "Fingertip on fabric"],
+  drop: ["Drop", "A tiny water plip"],
+  ceramic: ["Ceramic", "Nail on a small cup"],
+  pen: ["Pen", "Two tight clicks"],
+  stamp: ["Stamp", "Soft, low thud"],
+  tock: ["Tock", "Wooden clock, longer ring"],
+  bubble: ["Bubble", "A soft pop"],
+  blinds: ["Blinds", "A run of slat clicks"],
+  match: ["Match", "Scratch, then a whoomph"],
+  bowl: ["Bowl", "Singing bowl, long hum"],
+  drawer: ["Drawer", "Slide, then a soft stop"],
+  musicbox: ["Music box", "Three small bright notes"],
+  harp: ["Harp", "A quick rising run"],
+  bell: ["Bell", "One warm low bell"],
+  woodchime: ["Wood chime", "Hollow bamboo chimes"],
+};
+
+const onSite: Record<CueName, { variant: string }> = siteMix;
+
+const cues: { id: CueName; title: string; hint: string }[] = [
+  { id: "tick", title: "Hover", hint: "When the pointer enters a link or button." },
+  { id: "tap", title: "Click", hint: "When a link or button is pressed." },
+  { id: "theme", title: "Theme switch", hint: "Light mode plays a touch higher, dark a touch lower." },
+  { id: "found", title: "Discovery", hint: "For easter eggs and small wins. Nothing triggers it yet." },
+];
+
+---
+
+<BaseLayout title="Sound mixer — Shaheen Al Adwani" noindex>
+  <main id="main" class="wrap pt-10 md:pt-16 pb-4" data-sound-lab>
+    <h1 class="text-h1 md:text-h1-lg font-semibold tracking-[-0.02em] leading-[1.15]">Sound mixer</h1>
+    <p class="mt-2 text-[14px] muted leading-[1.7] max-w-[60ch]">
+      Pick a sound for each interaction and set its level. Choosing one plays it; the whole page
+      already uses your picks, so hover and click around to feel them.
+    </p>
+
+    <label class="mt-8 flex items-center gap-4 text-[13px]">
+      <span class="w-24 shrink-0 font-medium">Master</span>
+      <input type="range" min="0" max="100" step="1" data-master class="lab-range" />
+      <output data-master-out class="w-12 text-right tabular-nums muted"></output>
+    </label>
+
+    {
+      cues.map((cue) => (
+        <section class="mt-10" data-cue={cue.id}>
+          <h2 class="text-[15px] font-semibold tracking-tight">{cue.title}</h2>
+          <p class="mt-0.5 text-[13px] muted">{cue.hint}</p>
+          <div class="mt-3 grid grid-cols-2 md:grid-cols-4 gap-2" role="radiogroup" aria-label={`${cue.title} sound`}>
+            {Object.keys(VARIANTS[cue.id]).map((id) => (
+              <label class="lab-chip">
+                <input type="radio" name={cue.id} value={id} class="sr-only" />
+                <span class="flex items-baseline justify-between gap-2">
+                  <span class="text-[13px] font-medium">{NOTES[id]?.[0] ?? id}</span>
+                  {onSite[cue.id].variant === id && <span class="text-[11px] faint">on site</span>}
+                </span>
+                <span class="mt-0.5 block text-[12px] muted leading-snug">{NOTES[id]?.[1]}</span>
+              </label>
+            ))}
+          </div>
+          <label class="mt-3 flex items-center gap-4 text-[13px]">
+            <span class="w-24 shrink-0 muted">Level</span>
+            <input type="range" min="0" max="200" step="5" data-level class="lab-range" />
+            <output data-level-out class="w-12 text-right tabular-nums muted" />
+          </label>
+        </section>
+      ))
+    }
+
+    <section class="mt-12" id="try">
+      <h2 class="text-[15px] font-semibold tracking-tight">Try it</h2>
+      <p class="mt-0.5 text-[13px] muted">These behave exactly like the rest of the site.</p>
+      <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 text-[14px]">
+        <a href="#try" class="underline-offset-4 hover:underline">A link</a>
+        <button type="button" class="lab-btn">A button</button>
+        <span class="inline-flex items-center gap-2 muted text-[13px]"><ThemeToggle /> Theme</span>
+        <button type="button" class="lab-btn" data-ui-sound="none" data-play-found>Play discovery</button>
+      </div>
+    </section>
+
+    <section class="mt-12">
+      <h2 class="text-[15px] font-semibold tracking-tight">Ship it</h2>
+      <p class="mt-0.5 text-[13px] muted">
+        Paste this into <code class="font-mono text-[12px]">src/data/sound-mix.json</code>. Your picks also live in this
+        page's URL, so a refresh or a shared link keeps them.
+      </p>
+      <pre
+        class="mt-3 overflow-x-auto rounded-[var(--radius)] border border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-3 font-mono text-[12px] leading-[1.6]"><code data-out /></pre>
+      <div class="mt-3 flex gap-2">
+        <button type="button" class="lab-btn" data-copy>Copy</button>
+        <button type="button" class="lab-btn" data-reset>Reset to site mix</button>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .lab-chip {
+    display: block;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.6rem 0.75rem;
+    transition:
+      background-color var(--dur-fast),
+      border-color var(--dur-fast);
+  }
+  .lab-chip:hover {
+    background: var(--surface);
+  }
+  .lab-chip:has(:checked) {
+    border-color: var(--text);
+    background: var(--surface);
+  }
+  .lab-chip:has(:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  .lab-range {
+    flex: 1;
+    max-width: 22rem;
+    accent-color: var(--text);
+  }
+  .lab-btn {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.3rem 0.75rem;
+    font-size: 13px;
+    transition: background-color var(--dur-fast);
+  }
+  .lab-btn:hover {
+    background: var(--surface);
+  }
+</style>
+
+<script>
+  import { audition, setMix, SITE_MIX, type Mix, type CueName } from "../../scripts/ui-sound";
+
+  const CUES: CueName[] = ["tick", "tap", "theme", "found"];
+  const clone = (m: Mix): Mix => JSON.parse(JSON.stringify(m));
+
+  // The URL hash holds the draft: #master=70&tick=felt:100&tap=keycap:80...
+  const fromHash = (): Mix => {
+    const m = clone(SITE_MIX);
+    const p = new URLSearchParams(location.hash.slice(1));
+    const master = Number(p.get("master"));
+    if (p.has("master") && master >= 0 && master <= 100) m.master = master / 100;
+    for (const cue of CUES) {
+      const [variant, level] = (p.get(cue) ?? "").split(":");
+      if (variant && document.querySelector(`input[name="${cue}"][value="${CSS.escape(variant)}"]`))
+        m[cue].variant = variant;
+      const n = Number(level);
+      if (level && n >= 0 && n <= 200) m[cue].level = n / 100;
+    }
+    return m;
+  };
+
+  const toHash = (m: Mix) => {
+    const p = new URLSearchParams({ master: String(Math.round(m.master * 100)) });
+    for (const cue of CUES) p.set(cue, `${m[cue].variant}:${Math.round(m[cue].level * 100)}`);
+    history.replaceState(null, "", `#${p.toString().replaceAll("%3A", ":")}`);
+  };
+
+  const json = (m: Mix) =>
+    [
+      "{",
+      `  "master": ${m.master},`,
+      ...CUES.map(
+        (cue, i) =>
+          `  "${cue}": { "variant": "${m[cue].variant}", "level": ${m[cue].level} }${i < CUES.length - 1 ? "," : ""}`,
+      ),
+      "}",
+    ].join("\n");
+
+  let mix = fromHash();
+  const round = (n: number) => Math.round(n * 100) / 100;
+
+  const render = () => {
+    const master = document.querySelector<HTMLInputElement>("[data-master]")!;
+    master.value = String(Math.round(mix.master * 100));
+    document.querySelector("[data-master-out]")!.textContent = `${master.value}%`;
+    for (const cue of CUES) {
+      const sec = document.querySelector<HTMLElement>(`[data-cue="${cue}"]`)!;
+      sec.querySelectorAll<HTMLInputElement>("input[type=radio]").forEach((r) => (r.checked = r.value === mix[cue].variant));
+      const level = sec.querySelector<HTMLInputElement>("[data-level]")!;
+      level.value = String(Math.round(mix[cue].level * 100));
+      sec.querySelector("[data-level-out]")!.textContent = `${level.value}%`;
+    }
+    document.querySelector("[data-out]")!.textContent = json(mix);
+  };
+
+  const commit = () => {
+    setMix(mix);
+    toHash(mix);
+    render();
+  };
+
+  const toTheme = () => (document.documentElement.classList.contains("dark") ? "light" : "dark");
+  const hear = (cue: CueName) =>
+    audition(cue, mix[cue].variant, mix[cue].level, cue === "theme" ? { to: toTheme() } : {});
+
+  setMix(mix);
+  render();
+
+  document.querySelector<HTMLInputElement>("[data-master]")!.addEventListener("input", (e) => {
+    mix.master = round(Number((e.target as HTMLInputElement).value) / 100);
+    commit();
+  });
+  document.querySelector("[data-master]")!.addEventListener("change", () => hear("tap"));
+
+  for (const cue of CUES) {
+    const sec = document.querySelector<HTMLElement>(`[data-cue="${cue}"]`)!;
+    // `click` also fires for Space and arrow keys, so stepping through plays each one.
+    sec.querySelectorAll<HTMLInputElement>("input[type=radio]").forEach((r) =>
+      r.addEventListener("click", () => {
+        mix[cue].variant = r.value;
+        commit();
+        hear(cue);
+      }),
+    );
+    const level = sec.querySelector<HTMLInputElement>("[data-level]")!;
+    level.addEventListener("input", () => {
+      mix[cue].level = round(Number(level.value) / 100);
+      commit();
+    });
+    level.addEventListener("change", () => hear(cue));
+  }
+
+  document.querySelector("[data-play-found]")!.addEventListener("click", () => hear("found"));
+
+  const copy = document.querySelector<HTMLButtonElement>("[data-copy]")!;
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(json(mix) + "\n");
+      copy.textContent = "Copied";
+    } catch {
+      copy.textContent = "Select and copy";
+    }
+    setTimeout(() => (copy.textContent = "Copy"), 1500);
+  });
+
+  document.querySelector("[data-reset]")!.addEventListener("click", () => {
+    mix = clone(SITE_MIX);
+    commit();
+  });
+</script>

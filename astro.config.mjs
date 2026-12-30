@@ -4,7 +4,8 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://shaheen.works',
-  integrations: [sitemap()],
+  // /lab/ pages are owner tools: kept out of the sitemap (and noindexed).
+  integrations: [sitemap({ filter: (page) => !page.includes('/lab/') })],
   vite: {
     plugins: [tailwindcss()],
   },

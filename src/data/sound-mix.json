@@ -1,0 +1,7 @@
+{
+  "master": 0.56,
+  "tick": { "variant": "bamboo", "level": 1 },
+  "tap": { "variant": "pen", "level": 1 },
+  "theme": { "variant": "lamp", "level": 1 },
+  "found": { "variant": "marimba", "level": 1 }
+}

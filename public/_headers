@@ -15,3 +15,7 @@
 # Client add-on page: shared by link only, kept out of search.
 /kl-armory-2027-update/*
   X-Robots-Tag: noindex, nofollow
+
+# Owner tools (e.g. the sound mixer): kept out of search.
+/lab/*
+  X-Robots-Tag: noindex, nofollow
